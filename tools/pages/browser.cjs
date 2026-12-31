@@ -40,6 +40,7 @@ const server = http.createServer(async (request, response) => {
     await new Promise(resolve => { continueDownload = resolve; });
   }
   if (binary && mode === "unavailable") return response.writeHead(503).end();
+  if (file.endsWith("manifest.json") && mode === "missing") return response.writeHead(404).end();
   if (binary && mode === "truncated") data = data.subarray(0, -1);
   if ((binary && mode === "mismatch") || (file.endsWith("manifest.json") && mode === "stale")) {
     data = Buffer.from(data);
@@ -71,6 +72,13 @@ async function checkPage(browser, origin) {
       if (event.target instanceof HTMLAnchorElement && event.target.download) window.saveAttempts++;
     }, true);
     if (location.search === "?unsupported") Object.defineProperty(window.crypto, "subtle", { value: undefined });
+    if (location.search === "?save-blocked") {
+      const original = URL.createObjectURL;
+      URL.createObjectURL = () => {
+        URL.createObjectURL = original;
+        throw new Error("Simulated unavailable save API");
+      };
+    }
   });
   const feedback = page.locator("#feedback");
   const button = key => page.locator('[data-platform="' + key + '"]');
@@ -171,7 +179,7 @@ async function checkPage(browser, origin) {
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
-  for (const scenario of ["mismatch", "truncated", "stale", "unavailable", "unsupported"]) {
+  for (const scenario of ["mismatch", "truncated", "stale", "missing", "unavailable", "unsupported"]) {
     await load(scenario);
     const baseline = await position();
     const count = downloads.length;
@@ -183,7 +191,8 @@ async function checkPage(browser, origin) {
     assert.equal(downloads.length, count);
     assert.deepEqual(await position(), baseline);
     if (scenario === "mismatch") await capture("checksum-mismatch");
-    if (["stale", "unsupported"].includes(scenario)) {
+    if (scenario === "missing") assert.match(await feedback.textContent(), /刷新页面/);
+    if (["stale", "missing", "unsupported"].includes(scenario)) {
       assert.equal(requests.filter(url => /\.(exe|dmg)$/.test(url)).length, 0);
     }
     if (scenario !== "unsupported") {
@@ -194,10 +203,27 @@ async function checkPage(browser, origin) {
     }
     console.log("Blocked saving on " + scenario + (scenario === "unsupported" ? "." : " and verified retry."));
   }
+
+  await load("save-blocked");
+  const count = downloads.length;
+  await mac.click();
+  await page.locator('#feedback[data-state="error"]').waitFor();
+  assert.match(await feedback.textContent(), /无法请求保存/);
+  assert.equal(await page.evaluate(() => window.saveAttempts), 0);
+  assert.equal(downloads.length, count);
+  await capture("manual-save");
+  await expectDownload("macos", () => mac.click());
+  assert.equal(requests.filter(url => url.endsWith(".dmg")).length, 1);
+  console.log("Verified retry after a failed save request without downloading the installer again.");
+
+  await page.setViewportSize({ width: 320, height: 740 });
+  await load();
   await page.locator("summary").click();
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   assert.equal(await page.locator(".sources a").first().getAttribute("href"),
                "https://github.com/Aludel/Tailnet-CN/releases/tag/" + tag);
   assert.equal(await page.locator(".sources a").last().getAttribute("href"), "./" + release + "SHA256SUMS.txt");
+  await capture("advanced-320");
   assert.deepEqual(errors, []);
   await page.close();
 }

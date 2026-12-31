@@ -43,6 +43,9 @@ async function readFile(url, limit, signal) {
   const response = await fetch(url, {
     mode: "same-origin", credentials: "omit", redirect: "error", cache: "no-store", signal,
   });
+  if (response.status === 404 || response.status === 410) {
+    throw new VerificationError("当前版本暂不可用，未保存。请刷新页面重试。");
+  }
   if (!response.ok) throw new Error("Download failed");
   if (Number(response.headers.get("Content-Length")) > limit) throw new VerificationError();
   const body = await response.arrayBuffer();
@@ -52,7 +55,7 @@ async function readFile(url, limit, signal) {
 
 async function verifiedFile(button, platform) {
   if (!window.isSecureContext || !window.crypto?.subtle?.digest) {
-    throw new VerificationError("无法校验，未保存。请在支持 Web Crypto 的浏览器中通过 HTTPS 重试。");
+    throw new VerificationError("无法校验，未保存。请用支持 Web Crypto 的浏览器访问 HTTPS 页面。");
   }
   const { tag, manifest } = section.dataset;
   if (!/^v[0-9]+\.[0-9]+\.[0-9]+$/.test(tag)) throw new VerificationError();
@@ -128,6 +131,9 @@ async function download(button) {
 }
 
 for (const button of buttons) {
+  button.addEventListener("keydown", event => {
+    if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault();
+  });
   button.addEventListener("click", event => {
     if (event.detail < 2) download(button);
   });

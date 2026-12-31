@@ -100,7 +100,7 @@ h1 { font-size: clamp(3.6rem, 4.7vw, 4.25rem); font-weight: 700; letter-spacing:
   border-radius: 7px;
   font-variant-numeric: tabular-nums;
 }
-.lead { margin: 20px 0 32px; max-width: 25em; font-size: 1.125rem; text-wrap: balance; }
+.lead { margin: 20px 0 32px; font-size: 1.125rem; }
 .choices { border-top: 1px solid var(--line); }
 .platform {
   display: grid;
@@ -213,7 +213,6 @@ footer a { color: inherit; flex-shrink: 0; }
   .wrap { width: min(590px, calc(100% - 48px)); }
   .hero { grid-template-columns: minmax(0, 1fr); gap: 26px; padding: 44px 0 40px; }
   .bar { min-height: 66px; }
-  .lead { max-width: none; }
   .platform { padding-block: 20px; }
   .platform button { width: 9rem; }
   .screens::before { inset-inline: -4%; }
