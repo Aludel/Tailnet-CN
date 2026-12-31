@@ -3,6 +3,7 @@
 // The optional directory overrides GALLERY_FONT_DIR for this process.
 using System;
 using System.Globalization;
+using Dict = System.Collections.Generic.Dictionary<string,object>;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -51,8 +52,8 @@ internal sealed partial class Panel {
 
 internal static class Gallery {
     const int Scale = 2;
-    static readonly string[] Names = { "海边的日落.jpg", "项目说明.pdf", "设计稿.zip" };
-    static readonly long[] Sizes = { 1843200L, 384000L, 3276800L };
+    static string[] Names;
+    static long[] Sizes;
 
     static string LocalPath(string path) {
         string full = Path.GetFullPath(path);
@@ -62,7 +63,14 @@ internal static class Gallery {
     }
 
     static State ReadDemo(string path) {
-        var state = TS.Parse(new Reply { Text = File.ReadAllText(path, Encoding.UTF8) });
+        var payload = File.ReadAllText(path, Encoding.UTF8);
+        var rows = TS.Field(TS.Decode(payload), "GalleryFiles") as object[];
+        if (rows == null || rows.Length != 3) throw new InvalidDataException();
+        Names = rows.Select(row => TS.Str((Dict)row, "name")).ToArray();
+        Sizes = rows.Select(row => Convert.ToInt64(TS.Field((Dict)row, "bytes"))).ToArray();
+        if (Names.Any(n => String.IsNullOrEmpty(n) || Path.GetFileName(n) != n) ||
+            Sizes.Any(size => size <= 0)) throw new InvalidDataException();
+        var state = TS.Parse(new Reply { Text = payload });
         // Fail closed on an unexpected status. Never display profile fields or alerts.
         string[] ids = { "self", "peer", "phone", "lab", "tablet" };
         if (!state.Running || state.Alerts.Count != 0 || state.Devices.Count != ids.Length ||

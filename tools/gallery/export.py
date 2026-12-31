@@ -21,6 +21,12 @@ def check_inputs():
             raise ValueError("Unexpected mock account")
         if raw["Health"] or set(raw["Peer"]) != {"peer", "phone", "lab", "tablet"}:
             raise ValueError("Unexpected mock network")
+        display = raw["GalleryFiles"]
+        if len(display) != 3 or any(
+            not re.fullmatch(r"[\u4e00-\u9fff]{2,10}\.(jpg|pdf|zip)", entry["name"])
+            or not 0 < entry["bytes"] <= 10 * 1024 * 1024 for entry in display
+        ):
+            raise ValueError("Unexpected sample list")
         known = set()
         for device in [raw["Self"], *raw["Peer"].values()]:
             name = device["HostName"]
@@ -36,6 +42,8 @@ def check_inputs():
                     raise ValueError("Address must be unique and reserved for documentation")
                 known.add(addr)
         by_os[platform] = raw
+    if by_os["macos"]["GalleryFiles"] != by_os["windows"]["GalleryFiles"]:
+        raise ValueError("Both platforms need the same example files")
     for left, right in (("macos", "windows"), ("windows", "macos")):
         for field in ("HostName", "DNSName", "TailscaleIPs", "OS"):
             if by_os[left]["Self"][field] != by_os[right]["Peer"]["peer"][field]:

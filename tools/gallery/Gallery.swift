@@ -23,6 +23,7 @@ private enum GalleryError: String, Error {
 private struct GalleryFixture {
     let status: Snapshot
     let target: Device
+    let files: [TransferFile]
 
     init(data: Data) throws {
         typealias Object = [String: Any]
@@ -58,17 +59,16 @@ private struct GalleryFixture {
         snapshot.login = "模拟用户"
         status = snapshot
         target = recipient
-    }
-
-    var files: [TransferFile] {
-        let examples: [(String, Int64)] = [
-            ("海边的日落.jpg", 1_843_200),
-            ("项目说明.pdf", 384_000),
-            ("设计稿.zip", 3_276_800)
-        ]
-        return examples.enumerated().map { index, item in
-            TransferFile(id: index, source: nil, stamp: TransferStamp(gallerySize: item.1),
-                         name: item.0, receiveName: item.0)
+        guard let rows = root["GalleryFiles"] as? [Object], rows.count == 3 else {
+            throw GalleryError.fixture
+        }
+        files = try rows.enumerated().map { index, row in
+            guard let name = row["name"] as? String, !name.isEmpty, !name.contains("/"),
+                  let size = row["bytes"] as? NSNumber, size.int64Value > 0 else {
+                throw GalleryError.fixture
+            }
+            return TransferFile(id: index, source: nil, stamp: TransferStamp(gallerySize: size.int64Value),
+                                name: name, receiveName: name)
         }
     }
 }

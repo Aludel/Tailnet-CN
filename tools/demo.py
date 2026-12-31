@@ -10,6 +10,12 @@ import secrets
 TEST_NETS = ("192.0.2", "198.51.100", "203.0.113")
 NAMES = ("atlas", "cobalt", "luna", "aurora", "cedar", "mango", "orbit",
          "harbor", "olive", "indigo", "canyon", "maple", "willow", "dune")
+# Display metadata only. No corresponding files are created or opened.
+FILES = (
+    {"name": "海边的日落.jpg", "bytes": 1_572_864},
+    {"name": "项目说明.pdf", "bytes": 524_288},
+    {"name": "设计稿.zip", "bytes": 3_145_728},
+)
 MACHINES = (
     ("macos", "mac", "macOS"),
     ("windows", "pc", "windows"),
@@ -55,6 +61,7 @@ def for_platform(devices, platform):
         "User": {"1": {"LoginName": "demo@example.invalid", "DisplayName": "模拟用户"}},
         "Self": dict(devices[platform], ID="self", Active=False, CurAddr=""),
         "Peer": others,
+        "GalleryFiles": FILES,
     }
 
 
