@@ -1,0 +1,68 @@
+name: Native screenshots
+run-name: Native gallery · ${{ github.run_number }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: "Optional integer seed for repeatable mock device names and IP addresses"
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    name: Render ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos
+            runner: macos-26
+          - platform: windows
+            runner: windows-2025
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    env:
+      DEMO_SEED: ${{ inputs.seed || github.run_id }}
+      PYTHONUTF8: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build native panel and render AppKit views
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/demo.py --seed "$DEMO_SEED"
+          bash macos/build.sh
+          bash macos/build.sh gallery
+          python3 tools/gallery/export.py macos
+
+      - name: Build native panel and render WPF views
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python tools/demo.py --seed "$env:DEMO_SEED"
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid demo data' }
+          .\windows\Build.ps1
+          python tools/gallery/fonts.py
+          if ($LASTEXITCODE -ne 0) { throw 'Could not prepare display fonts' }
+          $env:GALLERY_FONT_DIR = (Resolve-Path -LiteralPath 'build\fonts').Path
+          .\windows\Build.ps1 -Gallery
+          python tools/gallery/export.py windows
+          if ($LASTEXITCODE -ne 0) { throw 'Image export failed' }
+
+      - name: Upload the three simulated views only
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gallery-${{ matrix.platform }}
+          path: build/export/*.png
+          if-no-files-found: error
+          retention-days: 2

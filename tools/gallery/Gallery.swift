@@ -1,0 +1,232 @@
+import AppKit
+import Foundation
+import SwiftUI
+
+// CI only. Build in the same module as the app, omitting Program and the test mains.
+private extension TransferStamp {
+    init(gallerySize: Int64) {
+        device = 0
+        inode = 0
+        size = gallerySize
+        seconds = 0
+        nanos = 0
+    }
+}
+
+private enum GalleryError: String, Error {
+    case arguments = "请提供模拟状态 JSON 路径和全新的输出目录。"
+    case fixture = "需要完整的 macOS 模拟状态和可接收文件的 Windows 目标。"
+    case toolbar = "无法取得原生工具栏控件。"
+    case rendering = "无法渲染原生视图。"
+}
+
+private struct GalleryFixture {
+    let status: Snapshot
+    let target: Device
+
+    init(data: Data) throws {
+        typealias Object = [String: Any]
+        guard let root = try JSONSerialization.jsonObject(with: data) as? Object,
+              let version = root["Version"] as? String,
+              let state = root["BackendState"] as? String, state == "Running",
+              let health = root["Health"] as? [String], health.isEmpty,
+              let local = root["Self"] as? Object, local["ID"] as? String == "self",
+              let owner = local["UserID"] as? NSNumber, owner.intValue == 1,
+              let users = root["User"] as? [String: Object], users.count == 1,
+              let user = users[owner.stringValue],
+              let peers = root["Peer"] as? [String: Object], peers.count == 4
+        else { throw GalleryError.fixture }
+
+        let me = Device(local, local: true, owner: owner.stringValue, running: true)
+        let others = peers.values.map {
+            Device($0, local: false, owner: owner.stringValue, running: true)
+        }.sorted { a, b in
+            if a.online != b.online { return a.online }
+            return a.name.localizedStandardCompare(b.name) == .orderedAscending
+        }
+        let devices = [me] + others
+        guard me.system == "macOS",
+              Set(others.map(\.id)) == ["peer", "phone", "lab", "tablet"],
+              devices.allSatisfy({ $0.own && $0.domain.hasSuffix(".example.invalid") }),
+              let recipient = others.first(where: { $0.id == "peer" }),
+              recipient.system == "Windows", recipient.canReceiveFiles, !recipient.ipv6.isEmpty
+        else { throw GalleryError.fixture }
+
+        var snapshot = Snapshot(version: version, state: state, devices: devices, issues: 0)
+        guard user["DisplayName"] as? String == "模拟用户" else { throw GalleryError.fixture }
+        snapshot.account = "模拟用户"
+        snapshot.login = "模拟用户"
+        status = snapshot
+        target = recipient
+    }
+
+    var files: [TransferFile] {
+        let examples: [(String, Int64)] = [
+            ("海边的日落.jpg", 1_843_200),
+            ("项目说明.pdf", 384_000),
+            ("设计稿.zip", 3_276_800)
+        ]
+        return examples.enumerated().map { index, item in
+            TransferFile(id: index, source: nil, stamp: TransferStamp(gallerySize: item.1),
+                         name: item.0, receiveName: item.0)
+        }
+    }
+}
+
+// Embed the product toolbar's two custom item views in the same offscreen
+// canvas as NetworkPanel. The system window frame and its backdrop stay out.
+@MainActor private struct GalleryToolbar: NSViewRepresentable {
+    let leading: NSView
+    let trailing: NSView
+
+    init(model: PanelModel) throws {
+        let source = PanelToolbar(model: model)
+        let bar = source.toolbar
+        let views = source.toolbarDefaultItemIdentifiers(bar).compactMap { id in
+            source.toolbar(bar, itemForItemIdentifier: id, willBeInsertedIntoToolbar: true)?.view
+        }
+        guard views.count == 2 else { throw GalleryError.toolbar }
+        leading = views[0]
+        trailing = views[1]
+    }
+
+    func makeNSView(context: Context) -> NSView {
+        let row = NSView(frame: .zero)
+        for view in [leading, trailing] {
+            view.translatesAutoresizingMaskIntoConstraints = false
+            row.addSubview(view)
+            view.topAnchor.constraint(equalTo: row.topAnchor).isActive = true
+        }
+        NSLayoutConstraint.activate([
+            leading.leadingAnchor.constraint(equalTo: row.leadingAnchor, constant: 8),
+            trailing.trailingAnchor.constraint(equalTo: row.trailingAnchor, constant: -8)
+        ])
+        return row
+    }
+
+    func updateNSView(_ nsView: NSView, context: Context) {}
+}
+
+@main @MainActor
+struct Gallery {
+    private static func png<Content: View>(_ content: Content, width: CGFloat, dark: Bool) throws -> Data {
+        guard let appearance = NSAppearance(named: dark ? .darkAqua : .aqua) else {
+            throw GalleryError.rendering
+        }
+        let scale: CGFloat = 2
+        let edge = RoundedRectangle(cornerRadius: 16, style: .continuous)
+        let root = content
+            .frame(width: width, alignment: .topLeading)
+            .fixedSize(horizontal: false, vertical: true)
+            .background(Color(nsColor: .windowBackgroundColor))
+            .clipShape(edge)
+            .overlay(edge.strokeBorder(Color.primary.opacity(0.14), lineWidth: 0.75))
+            .scrollIndicators(.hidden)
+            .allowsHitTesting(false)
+            .tint(.blue)
+            .environment(\.locale, Locale(identifier: "zh_CN"))
+            .environment(\.colorScheme, dark ? .dark : .light)
+            .environment(\.displayScale, scale)
+            .transaction { $0.disablesAnimations = true }
+        let host = NSHostingView(rootView: root)
+        host.appearance = appearance
+        let size = NSSize(width: width, height: ceil(host.fittingSize.height))
+        guard size.height > 0, size.height < 2048 else { throw GalleryError.rendering }
+        host.sizingOptions = []
+        host.frame = NSRect(origin: .zero, size: size)
+
+        // Attach the host so native controls and LazyVStack get a layout pass.
+        // Only this view's drawing commands are cached, with no window capture.
+        let frame = NSRect(origin: NSPoint(x: -18000, y: -18000), size: size)
+        let window = NSWindow(contentRect: frame, styleMask: .borderless, backing: .buffered, defer: false)
+        window.appearance = appearance
+        window.isReleasedWhenClosed = false
+        window.isExcludedFromWindowsMenu = true
+        window.ignoresMouseEvents = true
+        window.animationBehavior = .none
+        window.isOpaque = false
+        window.backgroundColor = .clear
+        window.alphaValue = 0
+        window.contentView = host
+        window.setFrameOrigin(frame.origin)
+        window.orderBack(nil)
+        defer { window.close() }
+        host.layoutSubtreeIfNeeded()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.08))
+        host.layoutSubtreeIfNeeded()
+
+        guard let image = NSBitmapImageRep(
+            bitmapDataPlanes: nil, pixelsWide: Int(size.width * scale), pixelsHigh: Int(size.height * scale),
+            bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+            colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0
+        ) else { throw GalleryError.rendering }
+        image.size = size
+        host.cacheDisplay(in: host.bounds, to: image)
+        guard let data = image.representation(using: .png, properties: [:]) else {
+            throw GalleryError.rendering
+        }
+        return data
+    }
+
+    private static func generate(_ fixture: GalleryFixture, into directory: URL) throws {
+        // No Launcher, application delegate, refresh timer, picker or transfer job.
+        let model = PanelModel()
+        let target = fixture.target
+        model.status = fixture.status
+        model.selected = target.id
+        model.transferClient.snapshot = { fixture.status }
+        model.transferClient.review = { _, _ in false }
+        model.transferClient.execute = { _, _ in .init(code: -1, bytes: Data()) }
+
+        let toolbar = try GalleryToolbar(model: model)
+        let panel = VStack(spacing: 0) {
+            toolbar.frame(maxWidth: .infinity).frame(height: 66)
+            NetworkPanel(m: model).frame(height: 800)
+        }
+        let devices = try png(panel, width: 1088, dark: false)
+
+        var batch = TransferBatch(destination: target, files: fixture.files)
+        let review = ReviewContent(device: target, files: batch.pending, retry: false) { _ in }
+        let confirm = try png(review, width: 476, dark: false)
+
+        // The product shows pending entries first. Keep the original file order.
+        for i in batch.files.indices {
+            let sent = i != 0
+            batch.files[i].sent = sent
+            batch.files[i].reason = sent ? "已发送" : "传输失败"
+            batch.files[i].original = sent ? "" : "Cannot send the selected file"
+        }
+        model.transfer = TransferState(report: batch)
+        let results = VStack(alignment: .leading, spacing: 0) {
+            Head("文件传输（Taildrop）")
+            DropBox(m: model, d: target).padding(.top, 10)
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity)
+        .font(.system(size: 13))
+        .background(Color.panel)
+        let retry = try png(results, width: 476, dark: true)
+
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+        for (name, data) in [("macos-devices.png", devices), ("macos-confirm.png", confirm),
+                             ("macos-retry.png", retry)] {
+            try data.write(to: directory.appendingPathComponent(name), options: .withoutOverwriting)
+        }
+    }
+
+    static func main() {
+        do {
+            let args = CommandLine.arguments
+            guard args.count == 3 else { throw GalleryError.arguments }
+            let input = URL(fileURLWithPath: args[1], isDirectory: false)
+            let output = URL(fileURLWithPath: args[2], isDirectory: true)
+            let fixture = try GalleryFixture(data: Data(contentsOf: input))
+            NSApplication.shared.setActivationPolicy(.prohibited)
+            try generate(fixture, into: output)
+        } catch {
+            // Keep paths, JSON fields and underlying OS error messages out of CI logs.
+            print((error as? GalleryError)?.rawValue ?? "请检查模拟 JSON 和输出目录。")
+            exit(EXIT_FAILURE)
+        }
+    }
+}
