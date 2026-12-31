@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>下载 Tailnet 中文 · macOS 和 Windows</title>
+  <meta name="description" content="下载 Tailnet 中文独立面板，在 macOS 或 Windows 上用中文管理 Tailscale 设备。浏览器在本机自动校验安装包，通过后才会请求保存。">
+  <link rel="icon" href="./$mark" type="image/svg+xml">
+  <link rel="stylesheet" href="./$style">
+  <script defer src="./$download"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand"><img src="./$mark" width="33" height="33" alt="">Tailnet CN</div>
+      <nav aria-label="页面导航">
+        <a href="#install">安装指南</a>
+        <a href="$repo" lang="en">
+          <svg aria-hidden="true" viewBox="0 0 16 16" width="19" height="19">
+            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/>
+          </svg>
+          GitHub
+        </a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="hero">
+      <section id="downloads" data-tag="$tag" data-manifest="$manifest" aria-labelledby="title">
+        <div class="headline">
+          <h1 id="title">Tailnet 中文</h1>
+          <span class="version">$tag</span>
+        </div>
+        <p class="lead">用中文管理 Tailscale 设备。查看连接、复制地址，或把文件直接拖给另一台电脑。</p>
+        <div class="choices">
+          <div class="platform">
+            <svg aria-hidden="true" width="32" height="32" viewBox="0 0 16 16">
+              <path d="M11.182.008C11.148-.03 9.923.023 8.857 1.18c-1.066 1.156-.902 2.482-.878 2.516s1.52.087 2.475-1.258.762-2.391.728-2.43m3.314 11.733c-.048-.096-2.325-1.234-2.113-3.422s1.675-2.789 1.698-2.854-.597-.79-1.254-1.157a3.7 3.7 0 0 0-1.563-.434c-.108-.003-.483-.095-1.254.116-.508.139-1.653.589-1.968.607-.316.018-1.256-.522-2.267-.665-.647-.125-1.333.131-1.824.328-.49.196-1.422.754-2.074 2.237-.652 1.482-.311 3.83-.067 4.56s.625 1.924 1.273 2.796c.576.984 1.34 1.667 1.659 1.899s1.219.386 1.843.067c.502-.308 1.408-.485 1.766-.472.357.013 1.061.154 1.782.539.571.197 1.111.115 1.652-.105.541-.221 1.324-1.059 2.238-2.758q.52-1.185.473-1.282"/>
+            </svg>
+            <div>
+              <h2>macOS <small>$macos_size</small></h2>
+              <p id="mac-requires">Apple 芯片 · macOS 26 及以上</p>
+            </div>
+            <button data-platform="macos" aria-label="下载 macOS 版 DMG" aria-describedby="mac-requires" disabled>
+              <svg aria-hidden="true" class="line" width="19" height="19" viewBox="0 0 24 24">
+                <path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+              </svg>
+              <span>下载 DMG</span>
+            </button>
+          </div>
+          <div class="platform">
+            <svg aria-hidden="true" class="windows" width="27" height="27" viewBox="0 0 16 16">
+              <path d="M7.462 0H0v7.19h7.462zM16 0H8.538v7.19H16zM7.462 8.211H0V16h7.462zm8.538 0H8.538V16H16z"/>
+            </svg>
+            <div>
+              <h2>Windows <small>$windows_size</small></h2>
+              <p id="win-requires">Windows 10 / 11 · x64</p>
+            </div>
+            <button data-platform="windows" aria-label="下载 Windows 版 EXE" aria-describedby="win-requires" disabled>
+              <svg aria-hidden="true" class="line" width="19" height="19" viewBox="0 0 24 24">
+                <path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+              </svg>
+              <span>下载 EXE</span>
+            </button>
+          </div>
+        </div>
+        <div id="feedback" role="status" aria-atomic="true">
+          <svg aria-hidden="true" class="line" width="19" height="19" viewBox="0 0 24 24">
+            <path d="M12 2 3.5 5v6c0 5.4 4.7 9 8.5 11 3.8-2 8.5-5.6 8.5-11V5Z"/>
+            <path class="tick" d="m8 12 3 3 5-6"/>
+            <path class="warning" d="M12 7v5m0 3v.2"/>
+          </svg>
+          <span>浏览器在本机校验 SHA-256，通过后才会请求保存。</span>
+        </div>
+        <noscript>自动校验需要 JavaScript。请启用后刷新，或查看<a href="$repo/releases/tag/$tag">原始 Release</a>。</noscript>
+      </section>
+
+      <figure aria-label="面板界面预览">
+        <div class="screens">
+          <img id="macos-preview" src="./macos-devices.png" alt="macOS 中文面板的模拟设备列表、地址和文件拖放区">
+          <img id="windows-preview" src="./windows-devices.png" alt="Windows 中文面板的模拟设备列表、地址和文件拖放区" hidden>
+        </div>
+        <figcaption>
+          <div class="switch" role="group" aria-label="切换界面预览">
+            <button aria-controls="macos-preview" aria-pressed="true">macOS</button>
+            <button aria-controls="windows-preview" aria-pressed="false">Windows</button>
+          </div>
+          <span>模拟数据</span>
+        </figcaption>
+      </figure>
+    </div>
+
+    <section id="install" aria-labelledby="guide">
+      <h2 id="guide">安装指南</h2>
+      <p>先安装并登录 <a href="https://tailscale.com/download">Tailscale 官方客户端</a>。中文面板与它共用连接，更新面板前请退出旧版「Tailnet 中文」。</p>
+      <div class="instructions">
+        <div>
+          <h3>macOS</h3>
+          <p>打开 DMG，将「Tailnet 中文」拖入「应用程序」。推出磁盘映像，再从「应用程序」打开面板。</p>
+          <p class="signature">使用临时签名，未经 Apple 公证。</p>
+        </div>
+        <div>
+          <h3>Windows</h3>
+          <p>需 .NET Framework 4.8 或更高版本。运行 EXE，按中文向导为当前用户安装，再从开始菜单打开面板。</p>
+          <p class="signature">安装程序和面板均未使用发布者证书签名。</p>
+        </div>
+      </div>
+    </section>
+
+    <details>
+      <summary>校验原理与原始文件</summary>
+      <p>浏览器会将安装包的 SHA-256 与正式版清单比对，匹配后用同一份数据请求保存。校验只能确认文件与发布包一致，不能代替发布者签名。若系统拦截安装，或你无法确认来源，请勿运行。</p>
+      <p>以下原始文件入口不经过本页的自动校验。</p>
+      <div class="sources">
+        <a href="$repo/releases/tag/$tag">GitHub 原始 Release · $tag</a>
+        <a href="./releases/$tag/SHA256SUMS.txt">原始校验清单 · SHA256SUMS.txt</a>
+      </div>
+    </details>
+  </main>
+  <footer class="wrap">
+    <span>Tailnet CN 是独立项目，与 Tailscale 官方客户端分开维护。</span>
+    <a href="./icons-license.txt">图标许可</a>
+  </footer>
+</body>
+</html>

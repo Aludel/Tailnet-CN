@@ -1,8 +1,12 @@
 # 安装、校验和卸载
 
-请从 [Tailnet CN 的 GitHub Releases](https://github.com/Aludel/Tailnet-CN/releases/latest) 获取与你的电脑匹配的安装文件和同一版本的 `SHA256SUMS.txt`。GitHub 自动生成的 Source code 压缩包用于查看源码。
+打开[中文下载页](https://aludel.github.io/Tailnet-CN/)，在对应系统旁点「下载 DMG」或「下载 EXE」。浏览器在本机核对安装包的大小和 SHA-256，只有匹配时才会请求保存同一份文件。无需运行命令或单独下载校验清单。网页不会启动安装程序。
+
+若校验通过后没有看到下载，请先检查浏览器的下载列表，也可点「再次保存」。下载中断或校验失败时不会保存，请刷新后重试。如仍有异常，请勿运行文件。校验只能确认文件与发布包一致，不能代替发布者签名。
 
 ## 下载后核对文件
+
+若网页尚不可用、浏览器不支持自动校验，或你希望独立核对，可从 [GitHub 原始 Release](https://github.com/Aludel/Tailnet-CN/releases/latest) 获取安装包和同一版本的 `SHA256SUMS.txt`。这些直接下载的文件不会经过网页自动校验。GitHub 自动生成的 Source code 压缩包用于查看源码。
 
 在下载目录运行对应命令。下面以 1.4.0 为例，其他版本请替换文件名中的版本号。
 
@@ -63,3 +67,9 @@ Get-FileHash -Algorithm SHA256 -LiteralPath .\Tailnet-CN-1.4.0-Windows-x64-Setup
 - [Windows 打包脚本](../packaging/windows/Package.ps1) 使用 [Inno Setup](https://jrsoftware.org/isinfo.php) 及其仓库中的[简体中文语言文件](https://github.com/jrsoftware/issrc/blob/cfdf48923178df4b4f040e038b423aa555a61ffc/Files/Languages/Unofficial/ChineseSimplified.isl)。脚本核对语言文件的 SHA-256。托管任务在空白账户中安装，检查快捷方式、程序资源和词库，再启动并卸载面板。
 
 这些检查不登录个人账户，也不进行真实网络组网或文件传输。两端词库和模拟画面通过[单独的托管任务](GALLERY.md)验证。
+
+## 下载页如何更新
+
+[PR 预览](../.github/workflows/download-preview.yml)只从已发布的稳定版构建，在 GitHub 托管环境验证下载和错误处理，并提供模拟界面的页面截图。它不会部署网页，也不会把 PR 预检安装包提供给访客。
+
+发布正式版后，[发布事件](../.github/workflows/release-published.yml)通知受保护的 `main` 运行[下载页部署](../.github/workflows/pages.yml)。构建会重新读取最新正式版，确认标签、提交和资产来自同一版本，核对文件名、大小、GitHub 资产摘要与原始校验清单。只有全部匹配才会部署。若失败，原页面保持不变。维护者可在 `main` 手动重跑 [Deploy download page](https://github.com/Aludel/Tailnet-CN/actions/workflows/pages.yml)，然后核对页面版本并分别试下载两个安装包。

@@ -4,18 +4,20 @@
 
 在 macOS 和 Windows 上用中文管理 Tailscale 设备。选中一台电脑，就能复制它的地址、查看连接状态，或把一批文件直接拖给它。
 
-[下载安装包](https://github.com/Aludel/Tailnet-CN/releases/latest) · [从源码构建](#从源码构建) · [批量发送文件](#批量发送文件) · [查看中文提示](#查看中文提示) · [截图生成方式](docs/GALLERY.md) · [参与贡献](CONTRIBUTING.md) · [安全政策](SECURITY.md) · [MIT 许可](LICENSE)
+[中文下载页（自动校验）](https://aludel.github.io/Tailnet-CN/) · [从源码构建](#从源码构建) · [批量发送文件](#批量发送文件) · [查看中文提示](#查看中文提示) · [截图生成方式](docs/GALLERY.md) · [参与贡献](CONTRIBUTING.md) · [安全政策](SECURITY.md) · [MIT 许可](LICENSE)
 
 > [!NOTE]
 > **截图中的信息均为模拟数据。** 设备名、域名、IPv4 和 IPv6 由[生成器](tools/demo.py)随机生成。账户、文件名、大小和传输结果也是示例。图片由两端的原生界面绘制，没有读取真实设备清单或传输记录。
 
 ## 下载与安装
 
-**[Tailnet CN](https://github.com/Aludel/Tailnet-CN/releases/latest) 是独立中文面板。** Mac 版界面对照 Tailscale 1.106.7，Windows 版界面参考 [Tailscale 1.106](https://tailscale.com/blog/windows-gui-features-1106)。这两个版本号只说明界面设计依据，面板未锁定官方客户端版本，也未确定最低兼容版本。无需为此降级。详见[版本与兼容范围](docs/INSTALL.md#版本与兼容范围)。
+在[中文下载页](https://aludel.github.io/Tailnet-CN/)选择 macOS 或 Windows。浏览器会在本机自动核对 SHA-256，通过后才会请求保存，无需手动下载清单。若页面暂不可用，可从 [GitHub 原始 Release](https://github.com/Aludel/Tailnet-CN/releases/latest) 下载并[手动校验](docs/INSTALL.md#下载后核对文件)。
+
+**Tailnet CN 是独立中文面板。** Mac 版界面对照 Tailscale 1.106.7，Windows 版界面参考 [Tailscale 1.106](https://tailscale.com/blog/windows-gui-features-1106)。这两个版本号只说明界面设计依据，面板未锁定官方客户端版本，也未确定最低兼容版本。无需为此降级。详见[版本与兼容范围](docs/INSTALL.md#版本与兼容范围)。
 
 先安装 [Tailscale 官方客户端](https://tailscale.com/download) 并登录，再单独安装「Tailnet 中文」。面板不会替换官方应用或改写它的界面。两个界面控制同一条连接，在面板里断开连接或更换出口节点也会影响官方客户端。更新面板时请退出旧版中文面板，保持官方客户端运行。
 
-| 平台 | [从最新 Release 下载](https://github.com/Aludel/Tailnet-CN/releases/latest) | 安装方法 |
+| 平台 | 安装包文件名后缀 | 安装方法 |
 | --- | --- | --- |
 | Apple 芯片 Mac，macOS 26 及以上 | `macOS-arm64.dmg` | 打开磁盘映像，将「Tailnet 中文」拖入「应用程序」，推出映像后从「应用程序」打开。 |
 | Windows 10 / 11 x64，.NET Framework 4.8 及以上 | `Windows-x64-Setup.exe` | 运行简体中文安装向导，按当前用户安装，从开始菜单打开「Tailnet 中文」。 |
@@ -124,5 +126,7 @@ bash macos/build.sh
 ## 许可与第三方声明
 
 本项目的原创代码和文档采用 [MIT 许可证](LICENSE)。在软件的所有副本或实质性部分中，请保留版权和许可声明。
+
+下载页的 Apple、Microsoft 与 GitHub 图标来自 [Bootstrap Icons v1.13.2](https://github.com/twbs/icons/tree/afbfcbcb9bea79ea9923fa9ef82ea03d7ee6c01f)，遵循[原项目的 MIT 许可](site/icons-license.txt)。
 
 Tailnet CN 是独立项目，与 Tailscale 官方客户端分开维护。Tailscale、WireGuard 等商标及词库中的第三方原文归各自权利人所有。官方客户端、第三方字体、运行库和翻译模型各自适用其原有许可。

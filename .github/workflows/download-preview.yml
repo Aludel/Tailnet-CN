@@ -1,0 +1,64 @@
+name: Download page preview
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/download-preview.yml'
+      - '.github/workflows/pages.yml'
+      - '.github/workflows/release-published.yml'
+      - 'site/**'
+      - 'tools/pages/**'
+      - 'tools/gallery/fonts.py'
+      - 'docs/images/*-devices.png'
+
+permissions:
+  contents: read
+concurrency:
+  group: download-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    name: Download page · ${{ matrix.engine }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test release validation and failure cases
+        run: python3 -m unittest discover -s tools/pages -v
+      - name: Assemble preview from the current stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/pages/build_site.py
+      - name: Prepare Playwright and Chinese fonts on the hosted runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/gallery/fonts.py
+          mkdir -p "$HOME/.local/share/fonts"
+          cp build/fonts/*.otf "$HOME/.local/share/fonts/"
+          fc-cache -f "$HOME/.local/share/fonts"
+          cd "$RUNNER_TEMP"
+          curl -fsS --retry 3 https://registry.npmjs.org/playwright-core/-/playwright-core-1.66.1.tgz -o playwright.tgz
+          [[ "$(openssl dgst -sha512 -binary playwright.tgz | openssl base64 -A)" == 'lP5efAl+gYWinAxY57w9Nmrx84KG5xTxwNkMp+wygEFVXHLLjSIoVqRqW0DgJlLcTdr4qOKjyiyMb3tLHxJBAg==' ]]
+          tar -xzf playwright.tgz
+          if [[ '${{ matrix.engine }}' == webkit ]]; then
+            node package/cli.js install --with-deps webkit
+          fi
+      - name: Exercise the verified downloads and responsive layout under the Pages subpath
+        run: node tools/pages/browser.cjs "${{ matrix.engine }}"
+      - name: Upload only the simulated page screenshots
+        if: ${{ !cancelled() && matrix.engine == 'chromium' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: download-page-screenshots
+          path: build/preview/*.png
+          if-no-files-found: error
+          retention-days: 14
