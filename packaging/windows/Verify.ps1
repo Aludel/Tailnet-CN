@@ -41,8 +41,6 @@ try {
     Confirm-PayloadFile "$root\windows\Translate.py" "$folder\Offline\Translate.py"
     Confirm-PayloadFile "$root\LICENSE" "$folder\LICENSE.txt"
     if (-not (Test-Path -LiteralPath $link)) { throw 'Start menu entry missing.' }
-    $shell = New-Object -ComObject WScript.Shell
-    if ($shell.CreateShortcut($link).TargetPath -ne $app) { throw 'Incorrect shortcut target.' }
     $assembly = [Reflection.Assembly]::Load([IO.File]::ReadAllBytes($app))
     $expected = @('Main.xaml','zh-Hans.json') + @(Get-ChildItem -LiteralPath "$build\icons" -Filter 'tray-*.ico' -Name)
     if (Compare-Object -ReferenceObject $expected -DifferenceObject $assembly.GetManifestResourceNames()) {
@@ -53,9 +51,20 @@ try {
         $glossary = (Get-FileHash -InputStream $stream -Algorithm SHA256).Hash
     } finally { $stream.Dispose() }
     if ($glossary -ne (Get-FileHash -LiteralPath "$root\shared\zh-Hans.json").Hash) { throw 'Glossary mismatch.' }
-    Write-Host 'Verified per-user install, Start menu entry, bundle contents and embedded glossary.'
-    $panel = Start-Process -FilePath $app -WorkingDirectory $folder -PassThru
+    Write-Host 'Verified per-user install, bundle contents and embedded glossary.'
+    # Let the Windows shell expand the installed shortcut, then check the executable it started.
+    if (Get-Process -Name TailnetCN -ErrorAction SilentlyContinue) { throw 'Unexpected running panel.' }
+    Start-Process -FilePath $link
+    $panel = $null
+    for ($i=0; $i -lt 60; $i++) {
+        $panel = Get-Process -Name TailnetCN -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($panel) { break }
+        Start-Sleep -Milliseconds 250
+    }
+    if (-not $panel) { throw 'The Start menu shortcut did not launch the panel.' }
     try {
+        if ($panel.MainModule.FileName -ne $app) { throw 'Shortcut launched an unexpected executable.' }
+        [void]$panel.Handle
         if (-not $panel.WaitForInputIdle(20000)) { throw 'Window initialization timed out.' }
         for ($i=0; $i -lt 40; $i++) {
             $panel.Refresh()
@@ -69,7 +78,7 @@ try {
         if (-not $panel.Responding -or -not $panel.CloseMainWindow() -or -not $panel.WaitForExit(12000) -or $panel.ExitCode -ne 0) {
             throw 'The panel did not close normally.'
         }
-        Write-Host 'Installed Windows app opened and closed normally.'
+        Write-Host 'Installed Windows app opened through the Start menu shortcut and closed normally.'
     } finally {
         if (-not $panel.HasExited) { $panel.Kill(); $panel.WaitForExit() }
         $panel.Dispose()
