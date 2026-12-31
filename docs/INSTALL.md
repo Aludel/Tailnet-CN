@@ -25,12 +25,27 @@ Get-FileHash -Algorithm SHA256 -LiteralPath .\Tailnet-CN-1.3.0-Windows-x64-Setup
 
 遇到安全策略拦截时请保留系统保护。若对文件来源有疑问，请勿继续安装。也可以先审阅代码并[从源码构建](../README.md#从源码构建)。
 
+## 版本与兼容范围
+
+安装包中的 **v1.3.0** 是中文面板 Tailnet CN 的版本号。面板通过本机的 [Tailscale 命令行接口](https://tailscale.com/docs/reference/tailscale-cli)读取设备状态、修改网络设置和发起文件传输。登录、组网与实际传输由官方客户端完成。
+
+| 平台 | 中文面板的界面对照版本 | 在中文面板查看本机官方客户端版本 |
+| --- | --- | --- |
+| macOS | Tailscale 1.106.7 | 打开「关于 Tailnet 中文」，查看「Tailscale 客户端」 |
+| Windows | [Tailscale 1.106 的设备页和出口节点页](https://tailscale.com/blog/windows-gui-features-1106) | 打开「设置」中的「关于」，查看「Windows 版 Tailscale」 |
+
+**对照版本只说明界面设计依据。** 面板没有锁定某个官方版本，也没有经过逐版本的兼容性测试。截图和 CI 使用的 `1.106.0-demo` 是[模拟数据](../tools/demo.py)，不能据此推断最低支持版本。
+
+建议使用官方稳定版，无需为对齐版本号而降级。两套界面共用本机 Tailscale 连接。为避免互相覆盖，请在一个界面里修改 DNS、出口节点等设置，等状态刷新后再切换到另一个界面。
+
+如果升级官方客户端后设备列表、设置或文件传输出现异常，请先在官方客户端确认状态，再通过[故障反馈](https://github.com/Aludel/Tailnet-CN/issues/new?template=01-bug.yml)提供系统版本、面板版本、官方客户端版本和使用模拟数据的复现步骤。请勿粘贴完整状态输出。
+
 ## 安装与更新
 
 两个系统均需自行安装 [Tailscale 官方客户端](https://tailscale.com/download) 并登录。更新之前，请等待当前文件传输结束，退出旧版「Tailnet 中文」。不要把中文面板覆盖到官方客户端上。
 
 - **Mac** 需 Apple 芯片和 macOS 26 或更高版本。打开 DMG，将「Tailnet 中文」拖到「应用程序」，推出映像后再打开面板。官方客户端应在 `/Applications/Tailscale.app`。
-- **Windows** 需 x64 版 Windows 10 或 11 及 .NET Framework 4.8 或更高版本。运行中文安装向导。默认安装到当前用户的 `%LOCALAPPDATA%\Programs\TailnetCN`，可从开始菜单打开。官方客户端应位于默认安装目录。
+- **Windows** 需 x64 版 Windows 10 或 11 及 .NET Framework 4.8 或更高版本。运行中文安装向导。默认安装到当前用户的 `%LOCALAPPDATA%\Programs\TailnetCN`，可从开始菜单打开。面板调用官方客户端的 `%ProgramFiles%\Tailscale\tailscale.exe`，请保留默认安装目录。
 
 安装只包含中文面板与配套资源。内置词库可直接使用。Mac 可准备系统语言包，Windows 需要另配可选的[离线翻译组件](TRANSLATION.md)。首次启动请确认设备列表与官方客户端一致，选择目标并核对名称后再发送文件。
 
