@@ -7,6 +7,8 @@ for (const item of previews) {
       choice.setAttribute("aria-pressed", String(choice === item));
       document.getElementById(choice.getAttribute("aria-controls")).hidden = choice !== item;
     }
+    const image = document.getElementById(item.getAttribute("aria-controls"));
+    document.getElementById("full-preview").setAttribute("href", image.getAttribute("src"));
   });
 }
 
@@ -50,7 +52,7 @@ async function readFile(url, limit, signal) {
 
 async function verifiedFile(button, platform) {
   if (!window.isSecureContext || !window.crypto?.subtle?.digest) {
-    throw new VerificationError("浏览器无法校验，未保存。请用支持 Web Crypto 的 HTTPS 浏览器重试。");
+    throw new VerificationError("无法校验，未保存。请在支持 Web Crypto 的浏览器中通过 HTTPS 重试。");
   }
   const { tag, manifest } = section.dataset;
   if (!/^v[0-9]+\.[0-9]+\.[0-9]+$/.test(tag)) throw new VerificationError();

@@ -35,7 +35,10 @@ const server = http.createServer(async (request, response) => {
   requests.push(file);
   const binary = /\.(dmg|exe)$/.test(file);
   let data = assets.get(file);
-  if (binary && mode === "pause") await new Promise(resolve => { continueDownload = resolve; });
+  if (binary && mode === "pause") {
+    mode = "normal";
+    await new Promise(resolve => { continueDownload = resolve; });
+  }
   if (binary && mode === "unavailable") return response.writeHead(503).end();
   if (binary && mode === "truncated") data = data.subarray(0, -1);
   if ((binary && mode === "mismatch") || (file.endsWith("manifest.json") && mode === "stale")) {
@@ -133,6 +136,7 @@ async function checkPage(browser, origin) {
     await page.locator('[aria-controls="' + preview + '-preview"]').click();
     await page.evaluate(() => scrollTo(0, 0));
     assert.ok(await page.locator("#" + preview + "-preview").isVisible());
+    assert.equal(await page.locator("#full-preview").getAttribute("href"), "./" + preview + "-devices.png");
     await layout();
     if (preview === "windows") await capture(width + "-" + theme);
   }

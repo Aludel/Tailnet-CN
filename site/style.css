@@ -100,7 +100,7 @@ h1 { font-size: clamp(3.6rem, 4.7vw, 4.25rem); font-weight: 700; letter-spacing:
   border-radius: 7px;
   font-variant-numeric: tabular-nums;
 }
-.lead { margin: 20px 0 32px; max-width: 25em; font-size: 1.125rem; text-wrap: pretty; }
+.lead { margin: 20px 0 32px; max-width: 25em; font-size: 1.125rem; text-wrap: balance; }
 .choices { border-top: 1px solid var(--line); }
 .platform {
   display: grid;
@@ -113,7 +113,7 @@ h1 { font-size: clamp(3.6rem, 4.7vw, 4.25rem); font-weight: 700; letter-spacing:
 .platform > svg { color: var(--ink); justify-self: center; }
 .platform .windows { color: var(--link); }
 .platform h2 { display: flex; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; font-size: 1.25rem; letter-spacing: -.025em; }
-.platform small { font-size: .8125rem; font-weight: 500; color: var(--muted); letter-spacing: 0; white-space: nowrap; }
+.platform small, .instructions small { font-size: .8125rem; font-weight: 500; color: var(--muted); letter-spacing: 0; white-space: nowrap; }
 .platform p { font-size: .875rem; margin-top: 4px; color: var(--muted); }
 .platform button {
   justify-content: center;
@@ -128,6 +128,7 @@ h1 { font-size: clamp(3.6rem, 4.7vw, 4.25rem); font-weight: 700; letter-spacing:
 }
 .platform button:hover { background: var(--hover); }
 .platform button[aria-disabled=true] { cursor: progress; }
+.platform button[aria-disabled=true]:not(.busy) { color: var(--muted); background: var(--switch); }
 .platform button:disabled { opacity: .65; cursor: not-allowed; }
 .platform button.busy svg {
   border: 2px solid currentColor;
@@ -135,7 +136,7 @@ h1 { font-size: clamp(3.6rem, 4.7vw, 4.25rem); font-weight: 700; letter-spacing:
   border-radius: 50%;
   animation: spin .75s linear infinite;
 }
-.busy path, #feedback:not([data-state=error]) .warning, #feedback[data-state=error] .tick { display: none; }
+.busy path, #feedback:not([data-state=error]) .warning, #feedback:not([data-state=success]) .tick { display: none; }
 @keyframes spin { to { transform: rotate(360deg); } }
 #feedback {
   display: flex;
@@ -163,7 +164,7 @@ figure { min-width: 0; }
   position: absolute;
   z-index: -1;
   inset: -11% -9%;
-  background: radial-gradient(ellipse at 55% 48%, var(--halo) 22%, var(--glow) 53%, transparent 72%);
+  background: radial-gradient(ellipse 50% 50%, var(--halo) 32%, var(--glow) 75%, transparent 100%);
 }
 .screens img {
   position: absolute;
@@ -173,6 +174,8 @@ figure { min-width: 0; }
   box-shadow: 0 22px 42px -16px var(--shade), 0 4px 12px -5px var(--shade);
 }
 figcaption { gap: 16px; justify-content: center; margin-top: 30px; font-size: .8125rem; color: var(--muted); }
+#full-preview { display: inline-flex; gap: 6px; align-items: center; min-height: 44px; color: var(--muted); text-decoration: none; }
+#full-preview:hover { color: var(--link); text-decoration: underline; }
 .switch { padding: 3px; border-radius: 11px; background: var(--switch); }
 .switch button { min-height: 35px; width: 5.4rem; font-weight: 550; border-radius: 8px; }
 .switch button:hover { color: var(--ink); }
@@ -182,6 +185,8 @@ figcaption { gap: 16px; justify-content: center; margin-top: 30px; font-size: .8
 #install h2 { margin-bottom: 14px; font-size: 1.65rem; }
 .instructions { display: grid; grid-template-columns: 1fr 1fr; gap: 8%; margin-top: 28px; }
 .instructions h3 { font-size: 1.15rem; margin-bottom: 8px; }
+.instructions small { margin-left: 4px; }
+#install p, details p { text-wrap: pretty; }
 .signature { margin-top: 10px; color: var(--muted); font-size: .9rem; }
 summary {
   min-height: 76px;
@@ -242,6 +247,8 @@ footer a { color: inherit; flex-shrink: 0; }
   .wrap { width: calc(100% - 32px); }
   .platform { grid-template-columns: 22px 1fr; gap: 10px; padding-block: 16px; }
   .platform button { grid-column: 1 / -1; width: 100%; }
+  figcaption { gap: 10px; }
+  .switch button { width: 4.8rem; }
   nav { gap: 13px; }
   nav svg { display: none; }
 }

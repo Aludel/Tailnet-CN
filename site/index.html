@@ -34,7 +34,7 @@
           <h1 id="title">Tailnet 中文</h1>
           <span class="version">$tag</span>
         </div>
-        <p class="lead">用中文管理 Tailscale 设备。查看连接、复制地址，或把文件直接拖给另一台电脑。</p>
+        <p class="lead">用中文管理 Tailscale 设备。查看连接、复制地址，拖放文件即可发送。</p>
         <div class="choices">
           <div class="platform">
             <svg aria-hidden="true" width="32" height="32" viewBox="0 0 16 16">
@@ -73,7 +73,7 @@
             <path class="tick" d="m8 12 3 3 5-6"/>
             <path class="warning" d="M12 7v5m0 3v.2"/>
           </svg>
-          <span>浏览器在本机校验 SHA-256，通过后才会请求保存。</span>
+          <span>浏览器自动校验 SHA-256，通过后才会请求保存。</span>
         </div>
         <noscript>自动校验需要 JavaScript。请启用后刷新，或查看<a href="$repo/releases/tag/$tag">原始 Release</a>。</noscript>
       </section>
@@ -88,22 +88,27 @@
             <button aria-controls="macos-preview" aria-pressed="true">macOS</button>
             <button aria-controls="windows-preview" aria-pressed="false">Windows</button>
           </div>
-          <span>模拟数据</span>
+          <a id="full-preview" href="./macos-devices.png" target="_blank" rel="noopener" aria-label="在新标签页放大模拟截图">
+            <svg class="line" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24">
+              <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/>
+            </svg>
+            放大模拟截图
+          </a>
         </figcaption>
       </figure>
     </div>
 
     <section id="install" aria-labelledby="guide">
       <h2 id="guide">安装指南</h2>
-      <p>先安装并登录 <a href="https://tailscale.com/download">Tailscale 官方客户端</a>。中文面板与它共用连接，更新面板前请退出旧版「Tailnet 中文」。</p>
+      <p>先安装并登录 <a href="https://tailscale.com/download">Tailscale 官方客户端</a>。更新时只需退出旧版中文面板，保留官方客户端运行。</p>
       <div class="instructions">
         <div>
-          <h3>macOS</h3>
-          <p>打开 DMG，将「Tailnet 中文」拖入「应用程序」。推出磁盘映像，再从「应用程序」打开面板。</p>
+          <h3>macOS <small>arm64</small></h3>
+          <p>打开 DMG，将「Tailnet 中文」拖入「应用程序」。推出磁盘映像后，从「应用程序」打开面板。</p>
           <p class="signature">使用临时签名，未经 Apple 公证。</p>
         </div>
         <div>
-          <h3>Windows</h3>
+          <h3>Windows <small>x64</small></h3>
           <p>需 .NET Framework 4.8 或更高版本。运行 EXE，按中文向导为当前用户安装，再从开始菜单打开面板。</p>
           <p class="signature">安装程序和面板均未使用发布者证书签名。</p>
         </div>
@@ -121,7 +126,7 @@
     </details>
   </main>
   <footer class="wrap">
-    <span>Tailnet CN 是独立项目，与 Tailscale 官方客户端分开维护。</span>
+    <span>Tailnet CN 是独立维护的中文面板。</span>
     <a href="./icons-license.txt">图标许可</a>
   </footer>
 </body>
