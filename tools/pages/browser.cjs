@@ -9,6 +9,7 @@ const { once } = require("node:events");
 const { createHash } = require("node:crypto");
 const { chromium, webkit } = require(path.join(process.env.RUNNER_TEMP, "package"));
 const engine = process.argv[2];
+const live = process.argv[3] === "--live";
 const root = path.resolve("build/pages");
 const prefix = "/Tailnet-CN/";
 const [tag] = fs.readdirSync(path.join(root, "releases"));
@@ -54,9 +55,30 @@ const server = http.createServer(async (request, response) => {
   response.end(data);
 });
 
+// Compare deployed files with the independently staged release, including the
+// exact cache keys used by the document. The browser saves the binaries below.
+async function checkPublicFiles(page, origin) {
+  const base = origin + prefix;
+  assert.equal(page.url(), base);
+  assert.ok(await page.evaluate(() => window.isSecureContext && !!window.crypto.subtle));
+  const links = await page.locator("link[href], script[src], .screens img, footer a").evaluateAll(
+    nodes => nodes.map(node => node.href || node.src));
+  for (const href of [base, base + "?v=" + tag, ...links, base + release + "manifest.json",
+                      base + release + "SHA256SUMS.txt"]) {
+    const url = new URL(href);
+    const file = url.pathname === prefix ? prefix + "index.html" : url.pathname;
+    assert.ok(url.origin === origin && assets.has(file), "Unexpected public asset");
+    const response = await page.request.get(href, { maxRedirects: 0, headers: { "Cache-Control": "no-cache" } });
+    assert.equal(response.status(), 200, file);
+    assert.ok((await response.body()).equals(assets.get(file)), "Stale or different public asset: " + file);
+    await response.dispose();
+  }
+  console.log("Verified", base, tag, "with normal navigation, cache revalidation and versioned assets.");
+}
+
 async function checkPage(browser, origin) {
   const page = await browser.newPage({ acceptDownloads: true, locale: "zh-CN", reducedMotion: "reduce" });
-  page.setDefaultTimeout(12000);
+  page.setDefaultTimeout(live ? 65000 : 12000);
   const downloads = [];
   const errors = [];
   page.on("download", download => downloads.push(download.suggestedFilename()));
@@ -66,7 +88,7 @@ async function checkPage(browser, origin) {
       errors.push("Unexpected network request outside the site");
     }
   });
-  await page.addInitScript(() => {
+  if (!live) await page.addInitScript(() => {
     window.saveAttempts = 0;
     document.addEventListener("click", event => {
       if (event.target instanceof HTMLAnchorElement && event.target.download) window.saveAttempts++;
@@ -94,14 +116,16 @@ async function checkPage(browser, origin) {
   const load = async (scenario = "normal") => {
     mode = scenario;
     requests.length = 0;
-    await page.goto(origin + prefix + "?" + scenario);
+    const response = await page.goto(origin + prefix + (live ? "" : "?" + scenario));
+    assert.equal(response.status(), 200);
     await page.evaluate(() => document.fonts.ready);
     assert.equal(await page.locator(".version").textContent(), tag);
     assert.equal(await page.locator("details").getAttribute("open"), null);
   };
   const capture = async name => {
     if (engine === "chromium") {
-      await page.screenshot({ path: "build/preview/" + name + ".png", fullPage: true, animations: "disabled" });
+      const folder = live ? "build/live" : "build/preview";
+      await page.screenshot({ path: path.join(folder, name + ".png"), fullPage: true, animations: "disabled" });
     }
   };
   const layout = async () => {
@@ -135,8 +159,14 @@ async function checkPage(browser, origin) {
     assert.ok(sums.includes(hex + "  " + names[key]));
     assert.match(await feedback.textContent(), /校验通过/);
     assert.equal(await button(key).innerText(), "再次保存");
+    if (live) console.log("Verified public download", names[key], saved.length, "bytes, SHA-256", hex);
     await download.delete();
   };
+
+  if (live) {
+    await load();
+    await checkPublicFiles(page, origin);
+  }
 
   for (const [width, height, theme, preview] of [
     [1440, 960, "light", "macos"], [1280, 800, "dark", "windows"],
@@ -156,6 +186,27 @@ async function checkPage(browser, origin) {
     if (preview === "windows") await capture(width + "-" + theme);
   }
   console.log("Verified the project subpath and 7 desktop, tablet and phone layouts in both color schemes.");
+
+  if (live) {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await load();
+    for (const key of Object.keys(names)) {
+      const [listing, binary] = await Promise.all([
+        page.waitForResponse(origin + prefix + release + "manifest.json"),
+        page.waitForResponse(origin + prefix + release + names[key]),
+        expectDownload(key, () => button(key).click()),
+      ]);
+      assert.equal(listing.status(), 200);
+      assert.equal(binary.status(), 200);
+      assert.ok((await listing.body()).equals(assets.get(prefix + release + "manifest.json")));
+      assert.ok((await binary.body()).equals(assets.get(prefix + release + names[key])));
+      await capture("verified-" + key);
+    }
+    assert.equal(downloads.length, 2);
+    assert.deepEqual(errors, []);
+    await page.close();
+    return;
+  }
 
   await page.setViewportSize({ width: 1280, height: 800 });
   await load("pause");
@@ -253,16 +304,20 @@ async function checkPage(browser, origin) {
 }
 
 async function run() {
-  server.listen(0, "127.0.0.1");
-  await once(server, "listening");
+  if (!live) {
+    server.listen(0, "127.0.0.1");
+    await once(server, "listening");
+  }
   let browser;
   try {
     browser = engine === "webkit" ? await webkit.launch() : await chromium.launch({ channel: "chrome" });
-    await checkPage(browser, "http://127.0.0.1:" + server.address().port);
+    await checkPage(browser, live ? "https://aludel.github.io" : "http://127.0.0.1:" + server.address().port);
   } finally {
     if (browser) await browser.close();
-    server.close();
-    server.closeAllConnections();
+    if (!live) {
+      server.close();
+      server.closeAllConnections();
+    }
   }
 }
 
