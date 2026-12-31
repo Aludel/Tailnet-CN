@@ -148,6 +148,7 @@ h1 { font-size: clamp(3.6rem, 4.7vw, 4.25rem); font-weight: 700; letter-spacing:
   font-size: .9rem;
 }
 #feedback svg { margin-top: .18em; color: var(--link); }
+#feedback span { text-wrap: balance; }
 #feedback[data-state=success], #feedback[data-state=success] svg { color: var(--ok); }
 #feedback[data-state=error], #feedback[data-state=error] svg { color: var(--error); }
 figure { min-width: 0; }

@@ -55,7 +55,7 @@ async function readFile(url, limit, signal) {
 
 async function verifiedFile(button, platform) {
   if (!window.isSecureContext || !window.crypto?.subtle?.digest) {
-    throw new VerificationError("无法校验，未保存。请用支持 Web Crypto 的浏览器访问 HTTPS 页面。");
+    throw new VerificationError("无法校验，未保存。请使用 HTTPS 和支持 Web Crypto 的浏览器。");
   }
   const { tag, manifest } = section.dataset;
   if (!/^v[0-9]+\.[0-9]+\.[0-9]+$/.test(tag)) throw new VerificationError();
@@ -114,7 +114,7 @@ async function download(button) {
     buttonText(button, "再次保存");
   } catch (error) {
     if (verified.has(key)) {
-      statusText("error", platform.title + " 校验通过，无法请求保存。请点「再次保存」。");
+      statusText("error", platform.title + " 已校验，无法请求保存。请重试。");
       buttonText(button, "再次保存");
     } else {
       const reason = error instanceof VerificationError

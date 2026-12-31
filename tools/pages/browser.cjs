@@ -72,6 +72,13 @@ async function checkPage(browser, origin) {
       if (event.target instanceof HTMLAnchorElement && event.target.download) window.saveAttempts++;
     }, true);
     if (location.search === "?unsupported") Object.defineProperty(window.crypto, "subtle", { value: undefined });
+    if (location.search === "?checking") {
+      const digest = crypto.subtle.digest.bind(crypto.subtle);
+      crypto.subtle.digest = async (algorithm, data) => {
+        if (data.byteLength > 8192) await new Promise(resolve => { window.resumeDigest = resolve; });
+        return digest(algorithm, data);
+      };
+    }
     if (location.search === "?save-blocked") {
       const original = URL.createObjectURL;
       URL.createObjectURL = () => {
@@ -177,6 +184,17 @@ async function checkPage(browser, origin) {
   assert.equal(requests.filter(url => /\.(exe|dmg)$/.test(url)).length, 2);
   console.log("Verified keyboard activation, one request while busy, original DMG/EXE bytes and repeat saves.");
 
+  await load("checking");
+  await win.click();
+  await page.waitForFunction(() => typeof window.resumeDigest === "function");
+  assert.equal(await feedback.getAttribute("data-state"), "checking");
+  assert.equal(await page.evaluate(() => window.saveAttempts), 0);
+  assert.equal(downloads.length, 4);
+  await capture("checking");
+  await expectDownload("windows", () => page.evaluate(() => window.resumeDigest()));
+  assert.equal(downloads.length, 5);
+  console.log("Verified no save request before Web Crypto finishes the installer digest.");
+
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
   for (const scenario of ["mismatch", "truncated", "stale", "missing", "unavailable", "unsupported"]) {
@@ -217,6 +235,12 @@ async function checkPage(browser, origin) {
   console.log("Verified retry after a failed save request without downloading the installer again.");
 
   await page.setViewportSize({ width: 320, height: 740 });
+  await load("unsupported");
+  const narrow = await position();
+  await win.click();
+  await page.locator('#feedback[data-state="error"]').waitFor();
+  assert.deepEqual(await position(), narrow);
+  assert.equal(await page.evaluate(() => window.saveAttempts), 0);
   await load();
   await page.locator("summary").click();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
