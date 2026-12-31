@@ -1,0 +1,63 @@
+name: Build installers
+run-name: Native installers · ${{ github.run_number }}
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Install and verify ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos
+            runner: macos-26
+            file: '*-macOS-arm64.dmg'
+          - platform: windows
+            runner: windows-2025
+            file: '*-Windows-x64-Setup.exe'
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build arm64 panel and create disk image
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash macos/build.sh
+          bash packaging/macos/package.sh
+      - name: Mount, copy, eject, verify signature and launch the installed app
+        if: runner.os == 'macOS'
+        shell: bash
+        run: bash packaging/macos/verify.sh
+      - name: Build x64 panel and Simplified Chinese installer
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          .\windows\Build.ps1
+          .\packaging\windows\Package.ps1
+      - name: Verify per-user install, launch and uninstall
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: .\packaging\windows\Verify.ps1
+      - name: Upload the verified installer and SHA-256 only
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installer-${{ matrix.platform }}
+          path: |
+            build/release/${{ matrix.file }}
+            build/release/SHA256SUMS-${{ matrix.platform }}.txt
+          if-no-files-found: error
+          retention-days: 2
+          compression-level: 0

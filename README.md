@@ -2,14 +2,28 @@
 
 在 macOS 和 Windows 上用中文管理 Tailscale 设备。选中一台电脑，就能复制它的地址、查看连接状态，或把一批文件直接拖给它。
 
-[从源码构建](#从源码构建) · [批量发送文件](#批量发送文件) · [查看中文提示](#查看中文提示) · [截图生成方式](docs/GALLERY.md) · [参与贡献](CONTRIBUTING.md) · [安全政策](SECURITY.md) · [MIT 许可](LICENSE)
+[下载安装包](https://github.com/Aludel/Tailnet-CN/releases/latest) · [从源码构建](#从源码构建) · [批量发送文件](#批量发送文件) · [查看中文提示](#查看中文提示) · [截图生成方式](docs/GALLERY.md) · [参与贡献](CONTRIBUTING.md) · [安全政策](SECURITY.md) · [MIT 许可](LICENSE)
 
 > [!NOTE]
 > **截图中的信息均为模拟数据。** 设备名、域名、IPv4 和 IPv6 由[生成器](tools/demo.py)随机生成。账户、文件名、大小和传输结果也是示例。图片由两端的原生界面绘制，没有读取真实设备清单或传输记录。
 
+## 下载与安装
+
+先安装 [Tailscale 官方客户端](https://tailscale.com/download) 并登录。中文面板单独安装。更新时请先退出旧版中文面板，保持官方客户端运行。
+
+| 平台 | [从最新 Release 下载](https://github.com/Aludel/Tailnet-CN/releases/latest) | 安装方法 |
+| --- | --- | --- |
+| Apple 芯片 Mac，macOS 26 及以上 | `macOS-arm64.dmg` | 打开磁盘映像，将「Tailnet 中文」拖入「应用程序」，推出映像后从「应用程序」打开。 |
+| Windows 10 / 11 x64，.NET Framework 4.8 及以上 | `Windows-x64-Setup.exe` | 运行简体中文安装向导，按当前用户安装，从开始菜单打开「Tailnet 中文」。 |
+
+下载文件名包含版本号。两端均内置中文词库，Windows 安装包不含可选的机翻运行库及模型。详见[离线翻译说明](docs/TRANSLATION.md)。
+
+> [!IMPORTANT]
+> macOS 应用使用临时签名，未经 Apple 公证。Windows 安装程序和应用未使用发布者证书签名。系统可能提示风险或阻止启动。请核对[文件校验值及签名说明](docs/INSTALL.md)，无法确认来源时请勿运行。
+
 ## 选择接收设备
 
-先在两台电脑上安装 [Tailscale 官方客户端](https://tailscale.com/download)，用同一账户登录。确认两台设备都在线，且网络已启用 [Taildrop](https://tailscale.com/docs/features/taildrop)。
+用同一账户登录两台电脑的 Tailscale。确认两台设备都在线，且网络已启用 [Taildrop](https://tailscale.com/docs/features/taildrop)。
 
 ### 从 Mac 发给 Windows
 

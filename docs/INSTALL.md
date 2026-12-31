@@ -1,0 +1,48 @@
+# 安装、校验和卸载
+
+请从 [Tailnet CN 的 GitHub Releases](https://github.com/Aludel/Tailnet-CN/releases/latest) 获取与你的电脑匹配的安装文件和同一版本的 `SHA256SUMS.txt`。GitHub 自动生成的 Source code 压缩包用于查看源码。
+
+## 下载后核对文件
+
+在下载目录运行对应命令。下面以 1.3.0 为例，其他版本请替换文件名中的版本号。
+
+**macOS 终端**
+
+```sh
+shasum -a 256 Tailnet-CN-1.3.0-macOS-arm64.dmg
+```
+
+**Windows PowerShell**
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath .\Tailnet-CN-1.3.0-Windows-x64-Setup.exe
+```
+
+将结果与校验清单里**同名文件**的 64 位十六进制值逐位比较，字母大小写可以忽略。如果值不同，停止安装并检查下载来源。校验值用来确认文件内容一致，无法代替发布者身份验证。
+
+- Mac 应用使用临时签名，没有 Developer ID 签名和 Apple 公证。请查看 [macOS 打开应用时的安全提示](https://support.apple.com/zh-cn/102445)。
+- Windows 安装程序和面板没有 Authenticode 发布者签名。系统可能显示“未知发布者”或拦截运行。可参考 [Microsoft 对应用签名的说明](https://learn.microsoft.com/en-us/windows/apps/develop/smart-app-control/code-signing-for-smart-app-control)。
+
+遇到安全策略拦截时请保留系统保护。若对文件来源有疑问，请勿继续安装。也可以先审阅代码并[从源码构建](../README.md#从源码构建)。
+
+## 安装与更新
+
+两个系统均需自行安装 [Tailscale 官方客户端](https://tailscale.com/download) 并登录。更新之前，请等待当前文件传输结束，退出旧版「Tailnet 中文」。不要把中文面板覆盖到官方客户端上。
+
+- **Mac** 需 Apple 芯片和 macOS 26 或更高版本。打开 DMG，将「Tailnet 中文」拖到「应用程序」，推出映像后再打开面板。官方客户端应在 `/Applications/Tailscale.app`。
+- **Windows** 需 x64 版 Windows 10 或 11 及 .NET Framework 4.8 或更高版本。运行中文安装向导。默认安装到当前用户的 `%LOCALAPPDATA%\Programs\TailnetCN`，可从开始菜单打开。官方客户端应位于默认安装目录。
+
+安装只包含中文面板与配套资源。内置词库可直接使用。Mac 可准备系统语言包，Windows 需要另配可选的[离线翻译组件](TRANSLATION.md)。首次启动请确认设备列表与官方客户端一致，选择目标并核对名称后再发送文件。
+
+## 卸载
+
+先退出中文面板。Mac 将「应用程序」中的「Tailnet 中文」移到废纸篓。Windows 从「设置」的应用列表找到「Tailnet 中文」，选择「卸载」。这些操作会保留独立安装的 Tailscale 客户端和已经接收的文件。系统偏好、用户缓存和另行添加的离线组件可能保留，详见[数据处理说明](../SECURITY.md)。
+
+## 安装包来源
+
+维护者在 [Build installers](https://github.com/Aludel/Tailnet-CN/actions/workflows/installers.yml) 选择发布提交所在的分支，手动触发 GitHub 托管构建。该工作流只有仓库读取权限，无法自行发布版本。核对运行对应的提交、测试结果和摘要后，再将两个安装包与同一批构建的 SHA-256 清单发布到同一个版本。
+
+- [Mac 打包脚本](../packaging/macos/package.sh) 使用系统磁盘工具。托管任务挂载、复制、推出映像，再检查应用签名、架构、文件清单、词库和启动退出。
+- [Windows 打包脚本](../packaging/windows/Package.ps1) 使用 [Inno Setup](https://jrsoftware.org/isinfo.php) 及其仓库中的[简体中文语言文件](https://github.com/jrsoftware/issrc/blob/cfdf48923178df4b4f040e038b423aa555a61ffc/Files/Languages/Unofficial/ChineseSimplified.isl)。脚本核对语言文件的 SHA-256。托管任务在空白账户中安装，检查快捷方式、程序资源和词库，再启动并卸载面板。
+
+这些检查不登录个人账户，也不进行真实网络组网或文件传输。两端词库和模拟画面通过[单独的托管任务](GALLERY.md)验证。

@@ -17,6 +17,7 @@ case "${1:-build}" in
     mkdir -p "$contents/MacOS" "$contents/Resources"
     cp macos/Info.plist "$contents/"
     cp shared/zh-Hans.json "$contents/Resources/"
+    cp LICENSE "$contents/Resources/LICENSE.txt"
     python3 tools/artwork.py macos "$work"
     iconutil -c icns -o "$contents/Resources/AppIcon.icns" "$work/AppIcon.iconset"
     xcrun swiftc "${flags[@]}" -target arm64-apple-macosx26.0 -Osize -whole-module-optimization "${sources[@]}" \
