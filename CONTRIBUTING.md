@@ -11,7 +11,7 @@
 | 修改文件传输 | [Mac 发送流程](macos/Taildrop.swift) 和 [Windows 批次处理](windows/Batch.cs) | 目标选择、确认、取消和失败重试的行为 |
 | 更新文档图片 | [模拟截图指南](docs/GALLERY.md) | 使用的平台、模拟场景和截图结果 |
 
-报告一般问题前，先[搜索已有 Issue](https://github.com/Aludel/Tailnet-CN/issues)。新 Issue 请写明系统版本、面板版本或提交号、重现步骤、期望和实际结果。涉及新增权限、联网或数据保存方式时，建议先讨论必要性和替代方案。
+报告一般问题前，先[搜索已有 Issue](https://github.com/Aludel/Tailnet-CN/issues)。新建时请选择[故障反馈、功能建议或词条翻译纠错](https://github.com/Aludel/Tailnet-CN/issues/new/choose)。故障反馈请写明系统版本、面板版本或提交号、重现步骤、期望和实际结果。涉及新增权限、联网或数据保存方式时，建议先讨论必要性和替代方案。
 
 ## 从分支到 PR
 
@@ -32,9 +32,22 @@
 | `refactor` 重构 | `refactor: 统一设备名称的显示逻辑` |
 | `test` 验证行为 | `test: 覆盖同名文件的接收名称` |
 | `ci` 工作流 | `ci: 为截图任务增加深色外观检查` |
+| `build` 构建与打包 | `build: 更新 Windows 安装向导` |
 | `chore` 日常维护 | `chore: 更新忽略文件列表` |
 
 词条纠错用 `fix(i18n)`，增加提示覆盖可用 `feat(i18n)`。有不兼容变更时在冒号前加 `!`，并在正文写明影响和迁移步骤。避免只写“修复问题”或“更新代码”。
+
+## 持续集成与合并
+
+每个 PR 都要通过[三项检查](https://github.com/Aludel/Tailnet-CN/actions/workflows/ci.yml)。提交新改动或编辑 PR 标题会触发重新检查。
+
+| 检查名称 | 验证内容 |
+| --- | --- |
+| `PR title` | 校验上表中的标题格式。未通过时直接编辑 PR 标题即可。 |
+| `macOS native` | 构建 Apple 芯片版面板，检查词库、模板和模拟设备界面。 |
+| `Windows native` | 构建 x64 面板，检查词库、模板和模拟设备界面。 |
+
+`main` 接受通过 PR 提交的改动。分支须与最新的 `main` 同步，三项检查全部通过后，只有仓库所有者可以合并。没有额外的审批人数要求。合并后 CI 会在 `main` 再运行一次。
 
 ## 如何说明验证结果
 
@@ -43,7 +56,7 @@
 - 调整**文件传输**时，说明取消是否阻止发送、重试是否跳过成功项。模拟结果与真实传输分开写。真实传输只用获授权的测试设备和无敏感内容的测试文件。
 - 只改**文档**时，核对链接、命令与示例即可，无需发起真实连接。
 
-[Native screenshots](https://github.com/Aludel/Tailnet-CN/actions/workflows/gallery.yml) 需手动触发。对工作流有写入权限时，可在 GitHub 托管环境选择待验证分支和平台，按[截图指南](docs/GALLERY.md)构建并检查模拟画面。没有权限时请在 PR 中写明需要哪项协助。构建和模拟截图无法证明真实传输或离线模型可用。未执行的检查请明确标注“未验证”。
+CI 不上传图片。需要下载模拟截图时，请手动运行 [Native screenshots](https://github.com/Aludel/Tailnet-CN/actions/workflows/gallery.yml)。对工作流有写入权限时，可在 GitHub 托管环境选择待验证分支和平台，按[截图指南](docs/GALLERY.md)构建并检查模拟画面。没有权限时请在 PR 中写明需要哪项协助。构建和模拟截图无法证明真实传输或离线模型可用。未执行的检查请明确标注“未验证”。
 
 ## 保护个人数据
 

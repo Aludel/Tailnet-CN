@@ -1,0 +1,45 @@
+name: 故障反馈
+description: 报告安装、启动、设备列表或文件传输等异常。
+title: "[故障] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **这里的内容会公开。** 若文件未经确认就发出、发给了错误的设备或发生信息泄露，请停止操作并[私下报告漏洞](https://github.com/Aludel/Tailnet-CN/security/advisories/new)。
+
+        请先[搜索已有 Issue](https://github.com/Aludel/Tailnet-CN/issues)。标题和正文只用模拟数据，勿贴原始日志、状态导出、截图、真实账户、设备名、网络地址、文件路径、登录链接或密钥。
+  - type: input
+    id: environment
+    attributes:
+      label: 系统版本和 Tailnet CN 面板版本
+      description: 源码版可填提交号。若与连接或传输有关，可补充 Tailscale 客户端版本。
+      placeholder: Windows 11，Tailnet CN vX.Y.Z
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 如果偶尔发生，写出问题出现前做了什么即可。
+      placeholder: |
+        1. 在「你的设备」中选中模拟设备「演示电脑」。
+        2. 将「示例一.txt」和「示例二.txt」一起拖入发送区。
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: expected
+    attributes:
+      label: 期望结果
+      placeholder: 确认窗口列出两个文件。
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果
+      description: 请用自己的话概括现象或错误提示。
+      placeholder: 确认窗口只列出「示例一.txt」。
+      render: text
+    validations:
+      required: true

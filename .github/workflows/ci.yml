@@ -1,0 +1,111 @@
+name: CI
+run-name: CI · ${{ github.run_number }}
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A title edit can supersede a run on the same commit.
+concurrency:
+  group: tailnet-ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+env:
+  DEMO_SEED: '42'
+  PYTHONUTF8: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+
+jobs:
+  pr-title:
+    name: PR title
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Check title examples and the current PR title
+        shell: 'python3 -I {0}'
+        run: |
+          import json
+          import os
+          import re
+
+          # CONTRIBUTING.md plus the repository's build prefix.
+          rule = re.compile(
+              r"(?:fix|feat|docs|refactor|test|ci|chore|build)"
+              r"(?:\([^\s():!]+\))?!?: \S[^\r\n]*"
+          )
+          valid = (
+              "fix: 修正提示", "feat(i18n): 增加翻译", "docs: 更新指南",
+              "refactor(windows)!: 调整接口", "test: 覆盖重试",
+              "ci: 检查词库", "chore: 清理示例", "build!: 调整系统要求",
+          )
+          invalid = (
+              "Fix: 大写类型", "other: 未知类型", "fix(): 空范围",
+              "fix： 中文冒号", "fix:缺少空格", "fix:  多余空格",
+              "feat: ", "feat(scope):   ", "fix: 第一行\n第二行",
+          )
+          if not all(map(rule.fullmatch, valid)) or any(map(rule.fullmatch, invalid)):
+              raise SystemExit("PR title rule failed its examples.")
+
+          if os.environ["GITHUB_EVENT_NAME"] == "pull_request":
+              with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as event:
+                  title = json.load(event)["pull_request"]["title"]
+              if not isinstance(title, str) or not rule.fullmatch(title):
+                  raise SystemExit(
+                      "请按 CONTRIBUTING.md 填写 PR 标题，例如 fix: 修正提示 或 feat(i18n): 增加翻译。"
+                      "类型可用 fix、feat、docs、refactor、test、ci、chore、build，"
+                      "不兼容变更可在英文冒号前加 !，冒号后留一个空格再写描述。"
+                  )
+
+  macos:
+    name: macOS native
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build arm64 panel
+        shell: bash
+        run: bash macos/build.sh
+      - name: Verify glossary and simulated AppKit views
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/demo.py --seed "$DEMO_SEED"
+          bash macos/build.sh gallery
+          python3 tools/gallery/export.py macos
+
+  windows:
+    name: Windows native
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build x64 panel
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          .\windows\Build.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Panel build failed' }
+      - name: Verify glossary and simulated WPF views
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python tools/demo.py --seed "$env:DEMO_SEED"
+          if ($LASTEXITCODE -ne 0) { throw 'Invalid demo data' }
+          python tools/gallery/fonts.py
+          if ($LASTEXITCODE -ne 0) { throw 'Could not prepare display fonts' }
+          $env:GALLERY_FONT_DIR = (Resolve-Path -LiteralPath 'build\fonts').Path
+          .\windows\Build.ps1 -Gallery
+          if ($LASTEXITCODE -ne 0) { throw 'Gallery verification failed' }
+          python tools/gallery/export.py windows
+          if ($LASTEXITCODE -ne 0) { throw 'Image validation failed' }

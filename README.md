@@ -1,5 +1,7 @@
 # Tailnet CN
 
+[![CI](https://github.com/Aludel/Tailnet-CN/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Aludel/Tailnet-CN/actions/workflows/ci.yml)
+
 在 macOS 和 Windows 上用中文管理 Tailscale 设备。选中一台电脑，就能复制它的地址、查看连接状态，或把一批文件直接拖给它。
 
 [下载安装包](https://github.com/Aludel/Tailnet-CN/releases/latest) · [从源码构建](#从源码构建) · [批量发送文件](#批量发送文件) · [查看中文提示](#查看中文提示) · [截图生成方式](docs/GALLERY.md) · [参与贡献](CONTRIBUTING.md) · [安全政策](SECURITY.md) · [MIT 许可](LICENSE)
@@ -110,7 +112,7 @@ bash macos/build.sh
 
 ## 参与贡献
 
-欢迎修正译文、改进界面或补充文档。请先看[贡献指南](CONTRIBUTING.md)。PR 标题写明类型和具体改动，例如 `fix: 重试时跳过已发送成功的文件`。
+可通过[中文 Issue 表单](https://github.com/Aludel/Tailnet-CN/issues/new/choose)反馈故障、建议功能或纠正译文。提交改动前请阅读[贡献指南](CONTRIBUTING.md)。PR 标题写明类型和具体改动，例如 `fix: 重试时跳过已发送成功的文件`。
 
 ## 许可与第三方声明
 

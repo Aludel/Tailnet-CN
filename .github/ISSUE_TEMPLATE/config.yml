@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 私下报告安全漏洞
+    url: https://github.com/Aludel/Tailnet-CN/security/advisories/new
+    about: 文件误发、凭据暴露或隐私泄露请登录 GitHub 私下报告，勿公开细节。
+  - name: 安装与使用帮助
+    url: https://github.com/Aludel/Tailnet-CN/blob/main/README.md
+    about: 查看 macOS 和 Windows 安装步骤、设备选择、批量发送和中文提示说明。

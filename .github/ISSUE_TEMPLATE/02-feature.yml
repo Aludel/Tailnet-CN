@@ -1,0 +1,43 @@
+name: 功能建议
+description: 说明你想在中文面板里完成什么，以及哪些操作可以改进。
+title: "[建议] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **这里的内容会公开。** 如发现安全漏洞，请[私下报告](https://github.com/Aludel/Tailnet-CN/security/advisories/new)。
+
+        请先[搜索已有 Issue](https://github.com/Aludel/Tailnet-CN/issues)。标题和正文只用模拟数据，勿贴原始日志、状态导出、截图、真实账户、设备名、网络地址、文件路径、登录链接或密钥。
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 适用平台
+      options:
+        - macOS
+        - Windows
+        - 两个平台
+        - 不确定
+    validations:
+      required: true
+  - type: textarea
+    id: need
+    attributes:
+      label: 你想做什么，遇到了什么困难？
+      placeholder: 模拟设备列表里有几十台电脑，每次找「演示电脑」都要滚动很久。
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 希望怎样操作？
+      placeholder: 在设备列表上方输入「演示」，只显示名称中含有「演示」的设备。
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: alternatives
+    attributes:
+      label: 其他方案或限制
+      description: 如需新增权限、联网或保存数据，请说明原因和可行的替代方案。
+      placeholder: 只在本机筛选，关闭面板后清空搜索词。
