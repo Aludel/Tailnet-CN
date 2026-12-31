@@ -44,7 +44,7 @@ final class PortraitRequest: NSObject, URLSessionTaskDelegate, @unchecked Sendab
         defer{session.invalidateAndCancel()}
         var request=URLRequest(url:url)
         request.setValue("image/jpeg, image/png, image/gif, image/webp", forHTTPHeaderField:"Accept")
-        request.setValue("TailnetCN/1.3",forHTTPHeaderField:"User-Agent")
+        request.setValue("TailnetCN/1.4",forHTTPHeaderField:"User-Agent")
         do{
             let (stream,r)=try await session.bytes(for:request)
             guard (r as? HTTPURLResponse)?.statusCode==200,

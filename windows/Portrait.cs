@@ -100,7 +100,7 @@ internal static class ProfileStore {
         })
         using(var client=new HttpClient(handler)){
             client.Timeout=TimeSpan.FromSeconds(12);client.MaxResponseContentBufferSize=MaxBytes;
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("TailnetCN/1.3");
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("TailnetCN/1.4");
             client.DefaultRequestHeaders.Accept.ParseAdd("image/jpeg, image/png, image/gif");
             using(var response=await client.GetAsync(state.PictureURL,token).ConfigureAwait(false)){
                 if(!response.IsSuccessStatusCode||response.Content.Headers.ContentType==null||

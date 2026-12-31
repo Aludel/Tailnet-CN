@@ -11,7 +11,7 @@
 
 ## 下载与安装
 
-**[Tailnet CN v1.3.0](https://github.com/Aludel/Tailnet-CN/releases/tag/v1.3.0) 是独立中文面板。** Mac 版界面对照 Tailscale 1.106.7，Windows 版界面参考 [Tailscale 1.106](https://tailscale.com/blog/windows-gui-features-1106)。这两个版本号只说明界面设计依据，面板未锁定官方客户端版本，也未确定最低兼容版本。无需为此降级。详见[版本与兼容范围](docs/INSTALL.md#版本与兼容范围)。
+**[Tailnet CN](https://github.com/Aludel/Tailnet-CN/releases/latest) 是独立中文面板。** Mac 版界面对照 Tailscale 1.106.7，Windows 版界面参考 [Tailscale 1.106](https://tailscale.com/blog/windows-gui-features-1106)。这两个版本号只说明界面设计依据，面板未锁定官方客户端版本，也未确定最低兼容版本。无需为此降级。详见[版本与兼容范围](docs/INSTALL.md#版本与兼容范围)。
 
 先安装 [Tailscale 官方客户端](https://tailscale.com/download) 并登录，再单独安装「Tailnet 中文」。面板不会替换官方应用或改写它的界面。两个界面控制同一条连接，在面板里断开连接或更换出口节点也会影响官方客户端。更新面板时请退出旧版中文面板，保持官方客户端运行。
 

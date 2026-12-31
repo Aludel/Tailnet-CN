@@ -4,18 +4,18 @@
 
 ## 下载后核对文件
 
-在下载目录运行对应命令。下面以 1.3.0 为例，其他版本请替换文件名中的版本号。
+在下载目录运行对应命令。下面以 1.4.0 为例，其他版本请替换文件名中的版本号。
 
 **macOS 终端**
 
 ```sh
-shasum -a 256 Tailnet-CN-1.3.0-macOS-arm64.dmg
+shasum -a 256 Tailnet-CN-1.4.0-macOS-arm64.dmg
 ```
 
 **Windows PowerShell**
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\Tailnet-CN-1.3.0-Windows-x64-Setup.exe
+Get-FileHash -Algorithm SHA256 -LiteralPath .\Tailnet-CN-1.4.0-Windows-x64-Setup.exe
 ```
 
 将结果与校验清单里**同名文件**的 64 位十六进制值逐位比较，字母大小写可以忽略。如果值不同，停止安装并检查下载来源。校验值用来确认文件内容一致，无法代替发布者身份验证。
@@ -27,12 +27,14 @@ Get-FileHash -Algorithm SHA256 -LiteralPath .\Tailnet-CN-1.3.0-Windows-x64-Setup
 
 ## 版本与兼容范围
 
-安装包中的 **v1.3.0** 是中文面板 Tailnet CN 的版本号。面板通过本机的 [Tailscale 命令行接口](https://tailscale.com/docs/reference/tailscale-cli)读取设备状态、修改网络设置和发起文件传输。登录、组网与实际传输由官方客户端完成。
+示例文件名中的 **1.4.0** 是中文面板 Tailnet CN 的版本号。面板通过本机的 [Tailscale 命令行接口](https://tailscale.com/docs/reference/tailscale-cli)读取设备状态、修改网络设置和发起文件传输。登录、组网与实际传输由官方客户端完成。
 
 | 平台 | 中文面板的界面对照版本 | 在中文面板查看本机官方客户端版本 |
 | --- | --- | --- |
 | macOS | Tailscale 1.106.7 | 打开「关于 Tailnet 中文」，查看「Tailscale 客户端」 |
 | Windows | [Tailscale 1.106 的设备页和出口节点页](https://tailscale.com/blog/windows-gui-features-1106) | 打开「设置」中的「关于」，查看「Windows 版 Tailscale」 |
+
+在 Tailnet CN v1.4.0 的「关于」页点「复制版本信息」，只会复制已读取到的面板和 Tailscale 客户端版本号。若未读到客户端版本，复制结果为 `Tailnet CN v1.4.0`。
 
 **对照版本只说明界面设计依据。** 面板没有锁定某个官方版本，也没有经过逐版本的兼容性测试。截图和 CI 使用的 `1.106.0-demo` 是[模拟数据](../tools/demo.py)，不能据此推断最低支持版本。
 
