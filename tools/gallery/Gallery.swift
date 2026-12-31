@@ -17,6 +17,7 @@ private extension TransferStamp {
 private enum GalleryError: String, Error {
     case arguments = "请提供模拟状态 JSON 路径和全新的输出目录，可在最后加 --1x。"
     case fixture = "需要完整的 macOS 模拟状态和可接收文件的 Windows 目标。"
+    case glossary = "中文词库加载、模板或示例翻译检查未通过。"
     case toolbar = "无法取得原生工具栏控件。"
     case rendering = "无法渲染原生视图。"
 }
@@ -261,6 +262,23 @@ struct Gallery {
         }
     }
 
+    // Use the same loader as the panel. Invalid patterns can otherwise be skipped silently.
+    private static func checkGlossary() throws {
+        let zh = ZH.shared
+        let templates = zh.rows.filter { !$0.p.isEmpty }
+        guard !templates.isEmpty, templates.count == zh.ruleCount else { throw GalleryError.glossary }
+        for row in templates {
+            guard let regex = try? NSRegularExpression(pattern: row.p, options: [.caseInsensitive]),
+                  regex.numberOfCaptureGroups == row.f.count, row.t.count == row.f.count + 1,
+                  row.f.allSatisfy({ $0 == "0" || $0 == "1" }) else { throw GalleryError.glossary }
+        }
+        guard zh.translate("permission denied").value == "权限不足",
+              zh.translate("3 days").value == "3 天",
+              zh.translate("ping: permission denied").value == "连接测试失败（权限不足）"
+        else { throw GalleryError.glossary }
+        print("Glossary verified · \(zh.rows.count) entries · \(zh.ruleCount) templates · 3 examples")
+    }
+
     static func main() {
         do {
             let args = CommandLine.arguments
@@ -268,6 +286,7 @@ struct Gallery {
             guard args.count == 3 || naturalSize else { throw GalleryError.arguments }
             let input = URL(fileURLWithPath: args[1], isDirectory: false)
             let output = URL(fileURLWithPath: args[2], isDirectory: true)
+            try checkGlossary()
             let fixture = try GalleryFixture(data: Data(contentsOf: input))
             NSApplication.shared.setActivationPolicy(.prohibited)
             try generate(fixture, into: output, scale: naturalSize ? 1 : 2)

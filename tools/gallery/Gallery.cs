@@ -190,6 +190,22 @@ internal static class Gallery {
             FileMode.CreateNew, FileAccess.Write, FileShare.None)) png.Save(output);
     }
 
+    // Check the embedded resource with the panel's own loader, without starting the CLI.
+    static void CheckGlossary() {
+        if (ZH.Rules.Count == 0 || ZH.Rules.Count != ZH.Rows.Count(r => r.p.Length != 0))
+            throw new InvalidDataException();
+        foreach (var row in ZH.Rules) {
+            if (row.pattern.GetGroupNumbers().Length != row.t.Length || row.t.Length != row.f.Length + 1 ||
+                row.f.Any(flag => flag != '0' && flag != '1')) throw new InvalidDataException();
+        }
+        if (ZH.Translate("permission denied") != "权限不足" ||
+            ZH.Translate("3 days") != "3 天" ||
+            ZH.Translate("ping: permission denied") != "连接测试失败（权限不足）")
+            throw new InvalidDataException();
+        Console.WriteLine("Glossary verified · {0} entries · {1} templates · 3 examples",
+            ZH.Rows.Length, ZH.Rules.Count);
+    }
+
     [STAThread]
     public static int Main(string[] args) {
         if (args.Length != 2 && args.Length != 3) {
@@ -203,6 +219,8 @@ internal static class Gallery {
             if (Directory.Exists(output) || File.Exists(output)) throw new IOException();
             Thread.CurrentThread.CurrentCulture = Thread.CurrentThread.CurrentUICulture =
                 CultureInfo.GetCultureInfo("zh-CN");
+            stage = "shared glossary";
+            CheckGlossary();
             stage = "synthetic Windows status and Mac peer";
             var state = ReadDemo(LocalPath(args[0]));
             var target = state.Devices.Single(d => d.Id == "peer");
