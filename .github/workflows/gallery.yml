@@ -4,6 +4,15 @@ run-name: Native gallery · ${{ github.run_number }}
 on:
   workflow_dispatch:
     inputs:
+      platform:
+        description: "Screenshots to render"
+        type: choice
+        options: [both, macos, windows]
+        default: both
+      intel:
+        description: "Use a hosted Intel Mac for the gallery. The app target stays arm64."
+        type: boolean
+        default: false
       seed:
         description: "Optional integer seed for repeatable mock device names and IP addresses"
         type: string
@@ -18,12 +27,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - platform: macos
-            runner: macos-26
-          - platform: windows
-            runner: windows-2025
-    runs-on: ${{ matrix.runner }}
+        platform: ${{ fromJSON(inputs.platform == 'macos' && '["macos"]' || inputs.platform == 'windows' && '["windows"]' || '["macos","windows"]') }}
+    runs-on: ${{ matrix.platform == 'windows' && 'windows-2025' || inputs.intel && 'macos-26-intel' || 'macos-26' }}
     timeout-minutes: 15
     env:
       DEMO_SEED: ${{ inputs.seed || github.run_id }}

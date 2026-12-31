@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 out="$PWD/build/macos"
 app="$out/Tailnet 中文.app"
 sources=(macos/{Language,Offline,Bridge,Profile,Model,Views,Toolbar,Taildrop,TransferViews,Launcher}.swift)
-flags=(-target arm64-apple-macosx26.0 -swift-version 5 -parse-as-library)
+flags=(-swift-version 5 -parse-as-library)
 mkdir -p "$out"
 
 case "${1:-build}" in
@@ -19,7 +19,7 @@ case "${1:-build}" in
     cp shared/zh-Hans.json "$contents/Resources/"
     python3 tools/artwork.py macos "$work"
     iconutil -c icns -o "$contents/Resources/AppIcon.icns" "$work/AppIcon.iconset"
-    xcrun swiftc "${flags[@]}" -Osize -whole-module-optimization "${sources[@]}" \
+    xcrun swiftc "${flags[@]}" -target arm64-apple-macosx26.0 -Osize -whole-module-optimization "${sources[@]}" \
       -o "$contents/MacOS/TailnetCN"
     plutil -lint "$contents/Info.plist"
     codesign --force --sign - --identifier org.tailnetcn.panel "$bundle"
@@ -33,7 +33,7 @@ case "${1:-build}" in
     ;;
   gallery)
     cp shared/zh-Hans.json "$out/"
-    xcrun swiftc "${flags[@]}" -D GALLERY "${sources[@]}" tools/gallery/Gallery.swift -o "$out/Gallery"
+    xcrun swiftc "${flags[@]}" -target "$(uname -m)-apple-macosx26.0" -D GALLERY "${sources[@]}" tools/gallery/Gallery.swift -o "$out/Gallery"
     "$out/Gallery" "$PWD/build/demo/macos.json" "$PWD/build/gallery"
     ;;
   *)
