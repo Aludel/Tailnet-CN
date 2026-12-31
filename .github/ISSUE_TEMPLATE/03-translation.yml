@@ -1,0 +1,47 @@
+name: 词条翻译纠错
+description: 反馈错译、漏译或变量显示错误，补充更合适的中文说法。
+title: "[翻译] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **这里的内容会公开。** 如发现安全漏洞，请[私下报告](https://github.com/Aludel/Tailnet-CN/security/advisories/new)。
+
+        请先[搜索已有 Issue](https://github.com/Aludel/Tailnet-CN/issues)。标题和正文只用模拟数据，勿贴原始日志、状态导出、截图、真实账户、设备名、网络地址、文件路径、登录链接或密钥。
+  - type: input
+    id: context
+    attributes:
+      label: 在哪里看到这条提示？
+      description: 写明平台、面板版本和页面。若标有「离线机翻」，请一并注明。
+      placeholder: macOS 26，Tailnet CN vX.Y.Z，故障排查
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: 英文原文（模拟）
+      description: 只写一句，保留句式和标点，把所有私人信息换成模拟值。
+      placeholder: Device demo-laptop is offline.
+    validations:
+      required: true
+  - type: input
+    id: current
+    attributes:
+      label: 当前译文
+      description: 沿用上面的模拟值。只显示英文时填「未翻译」。
+      placeholder: 设备 demo-laptop 已注销。
+    validations:
+      required: true
+  - type: input
+    id: suggested
+    attributes:
+      label: 建议译文
+      placeholder: 设备 demo-laptop 已离线。
+    validations:
+      required: true
+  - type: input
+    id: variables
+    attributes:
+      label: 变量和例外情况
+      description: 如有变量，请说明哪些应保留或翻译。也可给出一句不应匹配此词条的模拟英文。
+      placeholder: 保留设备名 demo-laptop。此词条不适用于 Device demo-laptop is online.
