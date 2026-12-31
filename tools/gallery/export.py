@@ -85,13 +85,17 @@ def clean_png(data):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("platform", choices=["macos", "windows"])
+    parser.add_argument("--reference", action="store_true", help="Include the native 1x comparison")
     args = parser.parse_args()
     check_inputs()
     folder = Path("build/export")
-    folder.mkdir(parents=True, exist_ok=False)
+    folder.mkdir(parents=True, exist_ok=args.reference)
+    source = Path("build/reference" if args.reference else "build/gallery")
     for section in ("devices", "confirm", "retry"):
         name = f"{args.platform}-{section}.png"
-        content, width, height = clean_png((Path("build/gallery") / name).read_bytes())
+        content, width, height = clean_png((source / name).read_bytes())
+        if args.reference:
+            name = "1x-" + name
         (folder / name).write_bytes(content)
         print(f"{name}  {width} × {height}  {len(content)} bytes")
 

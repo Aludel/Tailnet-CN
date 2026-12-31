@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import QuartzCore
 import SwiftUI
 
 // CI only. Build in the same module as the app, omitting Program and the test mains.
@@ -14,7 +15,7 @@ private extension TransferStamp {
 }
 
 private enum GalleryError: String, Error {
-    case arguments = "请提供模拟状态 JSON 路径和全新的输出目录。"
+    case arguments = "请提供模拟状态 JSON 路径和全新的输出目录，可在最后加 --1x。"
     case fixture = "需要完整的 macOS 模拟状态和可接收文件的 Windows 目标。"
     case toolbar = "无法取得原生工具栏控件。"
     case rendering = "无法渲染原生视图。"
@@ -107,13 +108,37 @@ private struct GalleryFixture {
     func updateNSView(_ nsView: NSView, context: Context) {}
 }
 
+// Supply active control appearance to the nested toolbar hosts as well. The
+// application stays prohibited and the window is never made key or main.
+@MainActor private final class GalleryWindow: NSWindow {
+    var rendering = false
+    override var isKeyWindow: Bool { rendering }
+    override var isMainWindow: Bool { rendering }
+    override var mouseLocationOutsideOfEventStream: NSPoint { NSPoint(x: -1, y: -1) }
+}
+
 @main @MainActor
 struct Gallery {
-    private static func png<Content: View>(_ content: Content, width: CGFloat, dark: Bool) throws -> Data {
+    // SwiftUI text, masks and AppKit controls can have separate backing stores.
+    // Repaint those stores at export density after the lazy rows have appeared.
+    private static func redraw(_ layer: CALayer, at scale: CGFloat) {
+        if layer.shouldRasterize { layer.rasterizationScale = scale }
+        // A bare layer with an assigned image has no drawing code to replay.
+        let imageOnly = type(of: layer) == CALayer.self && layer.delegate == nil && layer.contents != nil
+        if !imageOnly && layer.contentsScale != scale {
+            layer.contentsScale = scale
+            layer.setNeedsDisplay()
+            layer.displayIfNeeded()
+        }
+        if let mask = layer.mask { redraw(mask, at: scale) }
+        for child in layer.sublayers ?? [] { redraw(child, at: scale) }
+    }
+
+    private static func png<Content: View>(_ content: Content, width: CGFloat, dark: Bool,
+                                           scale: CGFloat) throws -> Data {
         guard let appearance = NSAppearance(named: dark ? .darkAqua : .aqua) else {
             throw GalleryError.rendering
         }
-        let scale: CGFloat = 2
         let edge = RoundedRectangle(cornerRadius: 16, style: .continuous)
         let root = content
             .frame(width: width, alignment: .topLeading)
@@ -134,11 +159,10 @@ struct Gallery {
         guard size.height > 0, size.height < 2048 else { throw GalleryError.rendering }
         host.sizingOptions = []
         host.frame = NSRect(origin: .zero, size: size)
+        host.wantsLayer = true
 
-        // Attach the host so native controls and LazyVStack get a layout pass.
-        // Only this view's drawing commands are cached, with no window capture.
         let frame = NSRect(origin: NSPoint(x: -18000, y: -18000), size: size)
-        let window = NSWindow(contentRect: frame, styleMask: .borderless, backing: .buffered, defer: false)
+        let window = GalleryWindow(contentRect: frame, styleMask: .borderless, backing: .buffered, defer: false)
         window.appearance = appearance
         window.isReleasedWhenClosed = false
         window.isExcludedFromWindowsMenu = true
@@ -147,28 +171,51 @@ struct Gallery {
         window.isOpaque = false
         window.backgroundColor = .clear
         window.alphaValue = 0
-        window.contentView = host
+
+        // Keep the product's layout in logical points. Map those points into a
+        // canvas with one native backing pixel per output pixel *before* drawing.
+        let backing = window.backingScaleFactor
+        let pixels = NSSize(width: size.width * scale, height: size.height * scale)
+        let canvasSize = NSSize(width: pixels.width / backing, height: pixels.height / backing)
+        let canvas = NSView(frame: NSRect(origin: .zero, size: canvasSize))
+        window.setContentSize(canvasSize)
+        window.contentView = canvas
         window.setFrameOrigin(frame.origin)
         window.orderBack(nil)
-        defer { window.close() }
-        host.layoutSubtreeIfNeeded()
+        defer {
+            window.rendering = false
+            window.close()
+        }
+        window.rendering = true
+        let layout = NSView(frame: canvas.bounds)
+        layout.bounds = host.bounds
+        canvas.addSubview(layout)
+        layout.addSubview(host)
+        canvas.layoutSubtreeIfNeeded()
         RunLoop.main.run(until: Date().addingTimeInterval(0.08))
-        host.layoutSubtreeIfNeeded()
+        canvas.layoutSubtreeIfNeeded()
+        if scale != backing {
+            guard let layer = host.layer else { throw GalleryError.rendering }
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            redraw(layer, at: scale)
+            CATransaction.commit()
+        }
 
-        guard let image = NSBitmapImageRep(
-            bitmapDataPlanes: nil, pixelsWide: Int(size.width * scale), pixelsHigh: Int(size.height * scale),
-            bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
-            colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0
-        ) else { throw GalleryError.rendering }
+        // Cache at the canvas's native resolution, never resize a captured image.
+        guard let image = canvas.bitmapImageRepForCachingDisplay(in: canvas.bounds),
+              image.pixelsWide == Int(pixels.width), image.pixelsHigh == Int(pixels.height)
+        else { throw GalleryError.rendering }
+        canvas.cacheDisplay(in: canvas.bounds, to: image)
+        // Set point-size metadata only after the pixels have been drawn.
         image.size = size
-        host.cacheDisplay(in: host.bounds, to: image)
         guard let data = image.representation(using: .png, properties: [:]) else {
             throw GalleryError.rendering
         }
         return data
     }
 
-    private static func generate(_ fixture: GalleryFixture, into directory: URL) throws {
+    private static func generate(_ fixture: GalleryFixture, into directory: URL, scale: CGFloat) throws {
         // No Launcher, application delegate, refresh timer, picker or transfer job.
         let model = PanelModel()
         let target = fixture.target
@@ -183,11 +230,11 @@ struct Gallery {
             toolbar.frame(maxWidth: .infinity).frame(height: 66)
             NetworkPanel(m: model).frame(height: 800)
         }
-        let devices = try png(panel, width: 1088, dark: false)
+        let devices = try png(panel, width: 1088, dark: false, scale: scale)
 
         var batch = TransferBatch(destination: target, files: fixture.files)
         let review = ReviewContent(device: target, files: batch.pending, retry: false) { _ in }
-        let confirm = try png(review, width: 476, dark: false)
+        let confirm = try png(review, width: 476, dark: false, scale: scale)
 
         // The product shows pending entries first. Keep the original file order.
         for i in batch.files.indices {
@@ -205,7 +252,7 @@ struct Gallery {
         .frame(maxWidth: .infinity)
         .font(.system(size: 13))
         .background(Color.panel)
-        let retry = try png(results, width: 476, dark: true)
+        let retry = try png(results, width: 476, dark: true, scale: scale)
 
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
         for (name, data) in [("macos-devices.png", devices), ("macos-confirm.png", confirm),
@@ -217,12 +264,13 @@ struct Gallery {
     static func main() {
         do {
             let args = CommandLine.arguments
-            guard args.count == 3 else { throw GalleryError.arguments }
+            let naturalSize = args.count == 4 && args[3] == "--1x"
+            guard args.count == 3 || naturalSize else { throw GalleryError.arguments }
             let input = URL(fileURLWithPath: args[1], isDirectory: false)
             let output = URL(fileURLWithPath: args[2], isDirectory: true)
             let fixture = try GalleryFixture(data: Data(contentsOf: input))
             NSApplication.shared.setActivationPolicy(.prohibited)
-            try generate(fixture, into: output)
+            try generate(fixture, into: output, scale: naturalSize ? 1 : 2)
         } catch {
             // Keep paths, JSON fields and underlying OS error messages out of CI logs.
             print((error as? GalleryError)?.rawValue ?? "请检查模拟 JSON 和输出目录。")

@@ -13,6 +13,10 @@ on:
         description: "Use a hosted Intel Mac for the gallery. The app target stays arm64."
         type: boolean
         default: false
+      compare:
+        description: "Also render the Mac views at native 1x for comparison"
+        type: boolean
+        default: false
       seed:
         description: "Optional integer seed for repeatable mock device names and IP addresses"
         type: string
@@ -49,6 +53,14 @@ jobs:
           bash macos/build.sh gallery
           python3 tools/gallery/export.py macos
 
+      - name: Compare 1x layout on Mac
+        if: runner.os == 'macOS' && inputs.compare
+        shell: bash
+        run: |
+          set -euo pipefail
+          build/macos/Gallery "$PWD/build/demo/macos.json" "$PWD/build/reference" --1x
+          python3 tools/gallery/export.py macos --reference
+
       - name: Build native panel and render WPF views
         if: runner.os == 'Windows'
         shell: powershell
@@ -64,7 +76,7 @@ jobs:
           python tools/gallery/export.py windows
           if ($LASTEXITCODE -ne 0) { throw 'Image export failed' }
 
-      - name: Upload the three simulated views only
+      - name: Upload only the simulated views
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: gallery-${{ matrix.platform }}
