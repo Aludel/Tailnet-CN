@@ -18,7 +18,23 @@
 1. Fork 仓库，在最新的 `main` 上新建分支。例如 `git switch -c fix/transfer-retry`。
 2. 每个 PR 聚焦一个问题。更改词库时不要顺带改动无关词条或重排模板，匹配顺序会影响结果。
 3. 按文件选择要提交的改动。用 `git diff --cached --stat` 和 `git diff --cached` 复核内容，检查图片、示例数据和提交身份。希望隐藏私人邮箱时，使用 [GitHub 提供的 noreply 地址](https://docs.github.com/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address)。
-4. 将分支推送到自己的 Fork，向本仓库的 `main` 提交 PR。按[模板](.github/pull_request_template.md)说明改动原因、验证结果和仍需核查的部分。
+4. 将分支推送到自己的 Fork，向本仓库的 `main` 提交 PR。按[所选模板](#选择-pr-模板)说明改动原因、验证结果和仍需核查的部分。
+
+## 选择 PR 模板
+
+在 GitHub 网页新建 PR 时，正文会自动填入[通用模板](.github/pull_request_template.md?plain=1)。没有关联 Issue 也可以提交。要沿用某张 Issue 表单的字段，可在写正文前选用下面的专用模板。
+
+| 对应的 Issue 表单 | PR 模板 | PR 标题示例 |
+| --- | --- | --- |
+| [故障反馈](https://github.com/Aludel/Tailnet-CN/issues/new?template=01-bug.yml) | [01-bug.md](.github/PULL_REQUEST_TEMPLATE/01-bug.md?plain=1) | `fix: 修复多文件确认窗口漏列文件的问题` |
+| [功能建议](https://github.com/Aludel/Tailnet-CN/issues/new?template=02-feature.yml) | [02-feature.md](.github/PULL_REQUEST_TEMPLATE/02-feature.md?plain=1) | `feat: 支持按名称筛选设备` |
+| [词条翻译纠错](https://github.com/Aludel/Tailnet-CN/issues/new?template=03-translation.yml) | [03-translation.md](.github/PULL_REQUEST_TEMPLATE/03-translation.md?plain=1) | `fix(i18n): 将设备离线提示中的「已注销」改为「已离线」` |
+
+打开表中的 PR 模板，复制 Markdown 源文替换默认正文即可。已在 Issue 中写清的步骤可直接引用。预览会隐藏注释里的示例，但提交后原文仍然公开，请勿在注释中填写私人信息。
+
+也可以通过[比较页面的地址](https://docs.github.com/zh/pull-requests/reference/using-query-parameters-to-create-a-pull-request)自动填入专用模板。先选好分支，再在地址末尾加 `?quick_pull=1&template=01-bug.md`，将文件名换成表中对应项。地址中已有 `?quick_pull=1` 或 `?expand=1` 时，只需追加 `&template=01-bug.md`。
+
+PR 标题请沿用下面的类型格式，不要照搬 Issue 的 `[故障]`、`[建议]` 或 `[翻译]` 前缀。
 
 ## PR 标题和提交信息
 
