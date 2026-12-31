@@ -27,7 +27,7 @@ using Path=System.IO.Path;
 [assembly:AssemblyTitle("Tailnet 中文")]
 [assembly:AssemblyDescription("独立中文面板，通过本机 Tailscale 客户端连接")]
 [assembly:AssemblyProduct("Tailnet 中文")]
-[assembly:AssemblyVersion("1.3.0.0")]
+[assembly:AssemblyVersion("1.4.0.0")]
 
 namespace TailnetCN {
 internal sealed class AboutVersions {

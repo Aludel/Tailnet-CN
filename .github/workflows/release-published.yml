@@ -1,0 +1,24 @@
+name: Stable release published
+run-name: ${{ github.event.release.prerelease && 'Prerelease' || github.event.release.tag_name }}
+
+on:
+  release:
+    types: [published]
+
+# Release events use a tag ref. Only signal the workflow on protected main,
+# without checking out the tag, passing artifacts or granting write access.
+permissions: {}
+
+jobs:
+  signal:
+    if: github.repository == 'Aludel/Tailnet-CN' && !github.event.release.prerelease && !github.event.release.draft
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check the published tag
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        shell: bash
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$GITHUB_REF" == "refs/tags/$TAG" ]]

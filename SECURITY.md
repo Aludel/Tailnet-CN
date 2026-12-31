@@ -16,7 +16,11 @@
 
 如凭据已经公开，请先通过签发服务[撤销或轮换凭据](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository)，再处理公开记录。删除帖子不能使泄露的凭据失效。
 
-本政策覆盖本仓库的 macOS 和 Windows 面板、共享词库、构建和截图工具。请注明发现问题的版本。当前维护以 `main` 为准，旧版本也可以报告。请与维护者在私密渠道确认影响、讨论修复和披露时间。若问题只涉及官方客户端或服务，请使用 [Tailscale 的安全报告渠道](https://tailscale.com/security-policies/incident-response)。
+本政策覆盖本仓库的 macOS 和 Windows 面板、下载页、共享词库、构建和截图工具。请注明发现问题的版本。当前维护以 `main` 为准，旧版本也可以报告。请与维护者在私密渠道确认影响、讨论修复和披露时间。若问题只涉及官方客户端或服务，请使用 [Tailscale 的安全报告渠道](https://tailscale.com/security-policies/incident-response)。
+
+## 下载页如何处理数据
+
+[中文下载页](https://aludel.github.io/Tailnet-CN/)由 GitHub Pages 托管。浏览器从同一站点获取页面、模拟截图、版本清单和所选的安装包。GitHub 会接收正常的网页请求。网页没有第三方统计或外部字体，不读取设备清单，不回传校验结果。SHA-256 校验在浏览器中完成，只能确认文件与发布包一致。请同时留意[发布者签名和系统提示](docs/INSTALL.md#下载后核对文件)。
 
 ## 面板如何处理数据
 
