@@ -73,3 +73,5 @@ Get-FileHash -Algorithm SHA256 -LiteralPath .\Tailnet-CN-1.4.0-Windows-x64-Setup
 [PR 预览](../.github/workflows/download-preview.yml)只从已发布的稳定版构建，在 GitHub 托管环境验证下载和错误处理，并提供模拟界面的页面截图。它不会部署网页，也不会把 PR 预检安装包提供给访客。
 
 发布正式版后，[发布事件](../.github/workflows/release-published.yml)通知受保护的 `main` 运行[下载页部署](../.github/workflows/pages.yml)。构建会重新读取最新正式版，确认标签、提交和资产来自同一版本，核对文件名、大小、GitHub 资产摘要与原始校验清单。只有全部匹配才会部署。若失败，原页面保持不变。维护者可在 `main` 手动重跑 [Deploy download page](https://github.com/Aludel/Tailnet-CN/actions/workflows/pages.yml)，然后核对页面版本并分别试下载两个安装包。
+
+部署完成后，维护者可在 `main` 手动运行 [Download page preview](https://github.com/Aludel/Tailnet-CN/actions/workflows/download-preview.yml)。请选择与已部署页面一致的源码版本。手动运行时，托管的 Chromium 和 WebKit 会额外访问线上中文下载页，核对刷新前后的页面与版本资源，逐字节比对实际下载的 DMG、EXE 和正式版文件。可在 `download-page-live` 产物中查看线上桌面和手机明暗截图。检查不会执行安装包或重新部署页面。

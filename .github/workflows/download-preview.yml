@@ -1,6 +1,7 @@
 name: Download page preview
 
 on:
+  workflow_dispatch:
   pull_request:
     branches: [main]
     paths:
@@ -15,7 +16,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: download-preview-${{ github.event.pull_request.number }}
+  group: download-preview-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 jobs:
@@ -64,11 +65,14 @@ jobs:
           fi
       - name: Exercise the verified downloads and responsive layout under the Pages subpath
         run: node tools/pages/browser.cjs "${{ matrix.engine }}"
-      - name: Upload only the simulated page screenshots
-        if: ${{ !cancelled() && matrix.engine == 'chromium' }}
+      - name: Verify the live HTTPS page and both downloads against the stable release
+        if: github.event_name == 'workflow_dispatch'
+        run: node tools/pages/browser.cjs "${{ matrix.engine }}" --live
+      - name: Upload only the page screenshots with simulated panel data
+        if: ${{ !cancelled() && matrix.engine == 'chromium' && (github.event_name == 'pull_request' || success()) }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: download-page-screenshots
-          path: build/preview/*.png
+          name: ${{ github.event_name == 'workflow_dispatch' && 'download-page-live' || 'download-page-screenshots' }}
+          path: build/${{ github.event_name == 'workflow_dispatch' && 'live' || 'preview' }}/*.png
           if-no-files-found: error
           retention-days: 14
