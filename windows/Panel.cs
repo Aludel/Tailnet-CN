@@ -30,6 +30,20 @@ using Path=System.IO.Path;
 [assembly:AssemblyVersion("1.3.0.0")]
 
 namespace TailnetCN {
+internal sealed class AboutVersions {
+    internal static readonly string Panel = Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
+    internal readonly string Client;
+    internal string Summary {
+        get { return "Tailnet CN v" + Panel + (Client == null ? "" : "，Tailscale v" + Client); }
+    }
+
+    internal AboutVersions(string client) {
+        // Keep arbitrary status text out of the clipboard, even on a malformed reply.
+        if (client != null && System.Text.RegularExpressions.Regex.IsMatch(client, @"\A[0-9]{1,5}(\.[0-9]{1,5}){1,2}\z"))
+            Client = client;
+    }
+}
+
 internal sealed partial class Panel {
     internal readonly Window W;
     internal State state=new State{Backend="Checking"};
@@ -336,6 +350,7 @@ internal sealed partial class Panel {
     readonly CheckBox[] prefRows=new CheckBox[6];
     readonly SemaphoreSlim prefGate=new SemaphoreSlim(1,1);
     TextBlock prefNote,settingsVersion;
+    AboutVersions aboutVersions;
     CheckBox restorePrefFocus;
     bool?[] preferences;
     int prefRevision;
@@ -376,8 +391,18 @@ internal sealed partial class Panel {
         Toggle(opts,"允许访问本地网络","exit-node-allow-lan-access");
         body.Children.Add(Frame(opts,5));
         body.Children.Add(Label("关于"));
-        settingsVersion=One("");
-        Card(body,Line(settingsVersion,Btn("打开原版",Official)));
+        var versions=new StackPanel{VerticalAlignment=VerticalAlignment.Center};
+        versions.Children.Add(One("Tailnet CN 面板  "+AboutVersions.Panel));
+        settingsVersion=One("",13,"Muted");
+        settingsVersion.Margin=new Thickness(0,4,0,0);
+        versions.Children.Add(settingsVersion);
+        var actions=new StackPanel{Orientation=Orientation.Horizontal};
+        var copy=Btn("复制版本信息",()=>Copy(aboutVersions.Summary));
+        copy.ToolTip="只复制已读取到的面板和客户端版本号";
+        copy.Margin=new Thickness(8,0,8,0);
+        actions.Children.Add(copy);
+        actions.Children.Add(Btn("打开原版",Official));
+        Card(body,Line(versions,actions));
         body.Children.Add(Text("Tailnet 中文是独立面板，网络连接由本机 Tailscale 客户端管理。",12,"Muted"));
     }
     static bool?[] ReadPreferences(){
@@ -424,8 +449,9 @@ internal sealed partial class Panel {
         if(prefNote!=null)PaintPreferences();
     }
     async void Settings(){
+        aboutVersions=new AboutVersions(state.Version);
         if(prefNote==null)BuildSettings();
-        settingsVersion.Text="Windows 版 Tailscale  "+state.Version;
+        settingsVersion.Text="Windows 版 Tailscale  "+(aboutVersions.Client??(state.Backend=="Checking"?"正在读取…":"未读取到"));
         if(!needPrefs||busy||localTest){PaintPreferences();return;}
         await LoadPreferences(0,null);
     }
