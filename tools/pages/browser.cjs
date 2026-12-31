@@ -128,12 +128,13 @@ async function checkPage(browser, origin) {
     await page.setViewportSize({ width, height });
     await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
     await load();
+    if (preview === "macos") await capture(width + "-" + theme);
     assert.equal(await page.evaluate(() => matchMedia("(prefers-color-scheme: dark)").matches), theme === "dark");
     await page.locator('[aria-controls="' + preview + '-preview"]').click();
     await page.evaluate(() => scrollTo(0, 0));
     assert.ok(await page.locator("#" + preview + "-preview").isVisible());
     await layout();
-    await capture(width + "-" + theme);
+    if (preview === "windows") await capture(width + "-" + theme);
   }
   console.log("Verified the project subpath and 7 desktop, tablet and phone layouts in both color schemes.");
 

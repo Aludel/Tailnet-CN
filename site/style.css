@@ -159,6 +159,7 @@ figure { min-width: 0; }
 }
 .screens::before {
   content: "";
+  pointer-events: none;
   position: absolute;
   z-index: -1;
   inset: -11% -9%;
