@@ -18,6 +18,7 @@ private enum GalleryError: String, Error {
     case arguments = "请提供模拟状态 JSON 路径和全新的输出目录，可在最后加 --1x。"
     case fixture = "需要完整的 macOS 模拟状态和可接收文件的 Windows 目标。"
     case glossary = "中文词库加载、模板或示例翻译检查未通过。"
+    case versions = "版本信息检查未通过。"
     case toolbar = "无法取得原生工具栏控件。"
     case rendering = "无法渲染原生视图。"
 }
@@ -216,6 +217,25 @@ struct Gallery {
         return data
     }
 
+    // Render the actual control without invoking its pasteboard action or saving extra images.
+    private static func checkVersions(scale: CGFloat) throws {
+        let loaded = AboutVersions(panel: "2.3.4", client: "1.90.8")
+        let missing = AboutVersions(panel: "2.3.4", client: "")
+        guard loaded.summary == "Tailnet CN v2.3.4，Tailscale v1.90.8",
+              missing.summary == "Tailnet CN v2.3.4",
+              AboutVersions(panel: nil, client: "1.90.8").summary == "Tailscale v1.90.8",
+              AboutVersions(panel: nil, client: "1.90.8\ndemo@example.invalid").summary.isEmpty,
+              AboutVersions(panel: "2.3.4", client: "192.0.2.1").summary == missing.summary
+        else { throw GalleryError.versions }
+        let ready = try png(VersionDetails(versions: loaded, checking: false),
+                            width: 300, dark: false, scale: scale)
+        let offline = try png(VersionDetails(versions: missing, checking: false),
+                              width: 300, dark: true, scale: scale)
+        guard let a = NSBitmapImageRep(data: ready), let b = NSBitmapImageRep(data: offline),
+              a.pixelsHigh == b.pixelsHigh else { throw GalleryError.versions }
+        print("About versions verified")
+    }
+
     private static func generate(_ fixture: GalleryFixture, into directory: URL, scale: CGFloat) throws {
         // No Launcher, application delegate, refresh timer, picker or transfer job.
         let model = PanelModel()
@@ -289,6 +309,7 @@ struct Gallery {
             try checkGlossary()
             let fixture = try GalleryFixture(data: Data(contentsOf: input))
             NSApplication.shared.setActivationPolicy(.prohibited)
+            try checkVersions(scale: naturalSize ? 1 : 2)
             try generate(fixture, into: output, scale: naturalSize ? 1 : 2)
         } catch {
             // Keep paths, JSON fields and underlying OS error messages out of CI logs.

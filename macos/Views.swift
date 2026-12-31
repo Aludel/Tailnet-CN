@@ -403,6 +403,68 @@ struct NetworkPanel:View {
     }
 }
 
+struct AboutVersions {
+    let panel: String?
+    let client: String?
+
+    init(panel: String? = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
+         client: String) {
+        self.panel = Self.number(panel)
+        self.client = Self.number(client)
+    }
+
+    // Only release numbers belong in a public issue. Never copy raw status text.
+    private static func number(_ value: String?) -> String? {
+        guard let value,
+              value.range(of: #"\A[0-9]{1,5}(\.[0-9]{1,5}){1,2}\z"#, options: .regularExpression) != nil
+        else { return nil }
+        return value
+    }
+
+    var summary: String {
+        [panel.map { "Tailnet CN v" + $0 }, client.map { "Tailscale v" + $0 }]
+            .compactMap { $0 }.joined(separator: "，")
+    }
+}
+
+struct VersionDetails: View {
+    let versions: AboutVersions
+    let checking: Bool
+    @ViewState private var feedback = ""
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Grid(horizontalSpacing: 12, verticalSpacing: 5) {
+                GridRow {
+                    Text("Tailnet CN 面板").gridColumnAlignment(.trailing)
+                    Text(verbatim: versions.panel ?? "未读取到").gridColumnAlignment(.leading)
+                        .frame(width: 136, alignment: .leading)
+                }
+                GridRow {
+                    Text("Tailscale 客户端")
+                    Text(verbatim: versions.client ?? (checking ? "正在读取…" : "未读取到"))
+                }
+            }
+            .monospacedDigit()
+            .foregroundStyle(.secondary)
+            Button {
+                let board = NSPasteboard.general
+                board.clearContents()
+                feedback = board.setString(versions.summary, forType: .string) ? "已复制" : "复制失败，请重试"
+            } label: {
+                Text(feedback.isEmpty ? "复制版本信息" : feedback).frame(width: 112)
+            }
+            .disabled(versions.summary.isEmpty)
+            .help("只复制已读取到的面板和客户端版本号")
+            .task(id: feedback) {
+                guard !feedback.isEmpty else { return }
+                do { try await Task.sleep(for: .seconds(2)) } catch { return }
+                feedback = ""
+            }
+        }
+    }
+}
+
 struct SettingsPane:View {
     static let contentSize = NSSize(width: 602, height: 578)
     @ObservedObject var m:PanelModel
@@ -566,7 +628,7 @@ struct SettingsPane:View {
                 VStack(spacing:12) {
                     Image(nsImage:NSApp.applicationIconImage).resizable().frame(width:88,height:88)
                     Text("Tailnet 中文").font(.title2.bold())
-                    Text("Tailscale 客户端 "+m.status.version).foregroundStyle(.secondary)
+                    VersionDetails(versions: AboutVersions(client: m.status.version), checking: m.status.state == "Checking")
                     Text("独立中文面板，连接由本机的官方客户端管理。")
                     HStack{Button("打开 Tailscale"){m.openOfficial()};Button("帮助文档"){m.open("https://tailscale.com/docs")};Button("翻译提示"){m.onLookup?("")}}
                 }.frame(maxWidth:.infinity,maxHeight:.infinity)

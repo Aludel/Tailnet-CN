@@ -12,8 +12,8 @@ body:
     id: environment
     attributes:
       label: 系统版本和 Tailnet CN 面板版本
-      description: 源码版可填提交号。若与连接或传输有关，可补充 Tailscale 客户端版本。
-      placeholder: Windows 11，Tailnet CN vX.Y.Z
+      description: 在面板的「关于」中点「复制版本信息」，粘贴后补上系统版本。旧版可手填，源码版可填提交号。
+      placeholder: Windows 11，Tailnet CN vX.Y.Z，Tailscale vA.B.C
     validations:
       required: true
   - type: textarea

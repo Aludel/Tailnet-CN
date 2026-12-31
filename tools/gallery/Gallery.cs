@@ -38,6 +38,28 @@ internal sealed partial class Panel {
         internal static bool IsRemoteSession { get { return false; } }
     }
 
+    // Exercise the settings refresh path without writing to the runner's clipboard.
+    internal void VerifyVersions() {
+        if (!localTest) throw new InvalidOperationException();
+        string panelOnly = "Tailnet CN v" + typeof(Panel).Assembly.GetName().Version.ToString(3);
+        state = new State { Backend = "Checking" };
+        Navigate(3);
+        if (!settingsVersion.Text.Contains("正在读取") || aboutVersions.Summary != panelOnly)
+            throw new InvalidDataException();
+        state.Backend = "Running";
+        state.Version = "1.90.8";
+        Render();
+        if (!settingsVersion.Text.Contains("1.90.8") || aboutVersions.Summary != panelOnly + "，Tailscale v1.90.8")
+            throw new InvalidDataException();
+        foreach (var invalid in new[] { "", "1.90.8\ndemo@example.invalid", "192.0.2.1" }) {
+            state.Version = invalid;
+            Render();
+            if (!settingsVersion.Text.Contains("未读取到") || aboutVersions.Summary != panelOnly)
+                throw new InvalidDataException();
+        }
+        Console.WriteLine("About versions verified");
+    }
+
     internal FrameworkElement GalleryResult(DropBatch batch) {
         if (!localTest || transferClient != null || selected != batch.To.Id ||
             !DropBatch.Available(state, batch.To)) throw new InvalidOperationException();
@@ -237,6 +259,8 @@ internal static class Gallery {
             try {
                 light.W.FontFamily = font;
                 devices = DeviceView(light, null);
+                stage = "about versions";
+                light.VerifyVersions();
             } finally { light.W.Close(); }
 
             stage = "confirmation";
