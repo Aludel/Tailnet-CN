@@ -11,7 +11,9 @@
 
 ## 下载与安装
 
-先安装 [Tailscale 官方客户端](https://tailscale.com/download) 并登录。中文面板单独安装。更新时请先退出旧版中文面板，保持官方客户端运行。
+**[Tailnet CN v1.3.0](https://github.com/Aludel/Tailnet-CN/releases/tag/v1.3.0) 是独立中文面板。** Mac 版界面对照 Tailscale 1.106.7，Windows 版界面参考 [Tailscale 1.106](https://tailscale.com/blog/windows-gui-features-1106)。这两个版本号只说明界面设计依据，面板未锁定官方客户端版本，也未确定最低兼容版本。无需为此降级。详见[版本与兼容范围](docs/INSTALL.md#版本与兼容范围)。
+
+先安装 [Tailscale 官方客户端](https://tailscale.com/download) 并登录，再单独安装「Tailnet 中文」。面板不会替换官方应用或改写它的界面。两个界面控制同一条连接，在面板里断开连接或更换出口节点也会影响官方客户端。更新面板时请退出旧版中文面板，保持官方客户端运行。
 
 | 平台 | [从最新 Release 下载](https://github.com/Aludel/Tailnet-CN/releases/latest) | 安装方法 |
 | --- | --- | --- |
@@ -104,9 +106,14 @@ bash macos/build.sh
 
 **面板不会将你的设备清单、诊断文本或待发文件上传给项目维护者。** 翻译在设备上完成，发送文件需要你确认接收设备和清单。
 
-- 面板从本机 Tailscale 客户端读取设备和连接状态。头像可能通过 HTTPS 从头像服务加载。Mac 只在内存中保留头像，Windows 使用当前用户的数据保护机制保存缩略图。
-- 文件清单只用于当前会话的传输和重试。关闭结果不会删除已送达的文件。
-- 公开反馈问题时，请勿上传真实的状态导出、账户、密钥、登录链接、诊断日志或个人桌面截图。需要示意图时可按[生成说明](docs/GALLERY.md)在 GitHub 托管环境中重新绘制。
+- **设备和账户**　面板从本机 Tailscale 客户端读取设备、连接状态和当前账户的头像地址（`ProfilePicURL`）。
+- **头像来源**　需要下载头像时，面板通过 HTTPS 只向该地址指定的主机请求图片。若缺少登录名或头像地址，或地址未通过检查，面板不会发起头像请求。允许的主机仅有以下十个。
+  - Google 的 `lh1.googleusercontent.com` 至 `lh6.googleusercontent.com`（共六个）
+  - GitHub 的 `avatars.githubusercontent.com`
+  - Gravatar 的 `gravatar.com`、`www.gravatar.com` 和 `secure.gravatar.com`
+- **头像缓存**　Mac 只在内存中保留头像。Windows 使用系统的数据保护机制为当前用户加密保存下载的图片。详见[头像请求与缓存](SECURITY.md#头像请求与缓存)。
+- **文件清单**　面板只在当前会话中使用清单进行传输和重试。关闭结果不会删除已送达的文件。
+- **公开反馈**　请勿上传真实的状态导出、账户、密钥、登录链接、诊断日志或个人桌面截图。需要示意图时可按[生成说明](docs/GALLERY.md)在 GitHub 托管环境中重新绘制。
 
 查看[安全政策](SECURITY.md)了解联网、缓存和权限边界。如发现安全问题，请[私下向维护者报告](https://github.com/Aludel/Tailnet-CN/security/advisories/new)，避免在公开 Issue 或 PR 披露细节。
 

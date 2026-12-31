@@ -24,10 +24,29 @@
 | --- | --- |
 | 登录、显示设备和连接状态 | 登录由官方客户端处理。面板调用本机客户端，读取显示所需的账户、设备、网络地址、偏好和健康提示。面板不要求输入账户密码或 Tailscale 密钥。[macOS 实现](macos/Bridge.swift) · [Windows 实现](windows/Core.cs) |
 | 翻译和故障排查 | 先查本地词库。未匹配时可使用系统或自行安装的[离线组件](docs/TRANSLATION.md)，面板不会将文本交给在线翻译服务。准备语言包可能需要联网。界面会遮盖部分常见凭据，仍可能显示主机名、地址和路径。 |
-| 加载账户头像 | 头像可能自动从指定的 Google、GitHub 或 Gravatar 域名通过 HTTPS 加载。服务方可看到请求的头像地址和来源 IP。面板不跟随重定向，不向头像服务附带 Cookie。[macOS](macos/Profile.swift) 仅在内存保留头像。[Windows](windows/Portrait.cs) 用当前用户的数据保护机制保存头像缓存至 `%LOCALAPPDATA%\TailnetCN\Portrait.bin`。 |
+| 加载账户头像 | 面板只请求当前账户的头像，地址由本机 Tailscale 客户端提供。接收请求的 Google、GitHub 或 Gravatar 服务器可看到请求路径、查询参数和出口 IP。详见[头像请求与缓存](#头像请求与缓存)。 |
 | 复制地址、置顶和打开链接 | 复制会将所选内容写入系统剪贴板，可能被剪贴板历史或同步功能保留。Mac 会在本机偏好中记录置顶设备标识和 Dock 显示选项。打开管理控制台时，浏览器请求可能包含所选设备的地址。 |
 | 发送和重试 | 面板先显示接收设备和文件清单。确认后，逐项复核目标、文件大小和修改时间，再交给官方客户端通过 [Taildrop](https://tailscale.com/docs/features/taildrop) 发送。重名处理只影响接收名称，保留本机源文件。重试会再次确认并跳过已成功的文件。停止发送无法撤回已送达的副本。[Mac 发送流程](macos/Taildrop.swift) · [Windows 发送流程](windows/Batch.cs) |
 | 改动网络 | 断开连接或更改 DNS、路由及出口节点等选项时，面板会先请求确认，再调用官方客户端。确认后可能改变流量路径或中断远程会话。[macOS 实现](macos/Model.swift) · [Windows 实现](windows/Panel.cs) |
+
+## 头像请求与缓存
+
+[macOS](macos/Bridge.swift) 和 [Windows](windows/Core.cs) 面板读取本机 `tailscale status --json` 的结果，用 `Self.UserID` 找到当前账户，再读取 `User[Self.UserID].ProfilePicURL`。启动和刷新状态时，面板会自动检查是否需要下载头像，无需打开账户页。面板只请求这个地址，不会依次查询三家服务，也不会下载其他成员的头像。
+
+登录名或头像地址缺失时，面板不发起头像请求。地址必须使用 HTTPS，端口为默认的 443，且不能带用户名、密码或片段。主机名须与下表中的一项完全匹配，忽略大小写，不接受其他子域名。
+
+| 头像服务 | 允许的主机名 |
+| --- | --- |
+| Google | `lh1.googleusercontent.com`、`lh2.googleusercontent.com`、`lh3.googleusercontent.com`、`lh4.googleusercontent.com`、`lh5.googleusercontent.com`、`lh6.googleusercontent.com` |
+| GitHub | `avatars.githubusercontent.com` |
+| Gravatar | `gravatar.com`、`www.gravatar.com`、`secure.gravatar.com` |
+
+头像请求不携带 Cookie，也不跟随重定向。请勿公开完整头像地址，路径或查询参数中可包含账户标识。
+
+- **[macOS](macos/Profile.swift)**　面板仅在内存中保留头像。面板运行期间，若登录名和头像地址不变，下载成功后至少间隔 1 小时才会在刷新状态时重新请求，失败后至少等 5 分钟再试。
+- **[Windows](windows/Portrait.cs)**　面板用 Windows 数据保护 API（DPAPI）为当前用户加密下载的图片，保存到 `%LOCALAPPDATA%\TailnetCN\Portrait.bin`。缓存与登录名和头像地址绑定。若匹配的图片可读且写入不足 24 小时，面板直接使用缓存。满 24 小时后，面板在下次检查时先显示旧图，再尝试更新。这个期限只用于判断是否刷新，面板不会按时限自动删除图片。
+
+刷新失败时，面板继续显示当前账户已有的头像。没有可用图片时，面板显示姓名或登录名的首字，或使用默认账户图标。
 
 ## 公开反馈前
 
